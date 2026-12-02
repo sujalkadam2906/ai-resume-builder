@@ -55,14 +55,21 @@ class ResumeExportService:
                 "Only explicitly approved resumes can be exported to final formats."
             )
 
-        # 2. Reconstitute manifest
+        # 2. Reconstitute manifest & propagate template settings
         manifest = ResumeContentManifest.model_validate(resume.editable_manifest)
+        if getattr(resume, "template_id", None) and manifest.template_id == "modern_professional":
+            manifest.template_id = resume.template_id
+        if getattr(resume, "theme_config", None) and not manifest.theme_config:
+            manifest.theme_config = resume.theme_config
 
-        # 3. Resolve candidate slug
+        # 3. Resolve candidate slug & prohibited terms
         candidate = session.execute(
             select(CandidateProfile).filter_by(id=resume.profile_id)
         ).scalar_one_or_none()
         slug = candidate.slug if candidate else "default"
+        prohibited_terms = None
+        if candidate and candidate.config_rules:
+            prohibited_terms = candidate.config_rules.get("prohibited_terms")
 
         # 4. Resolve output destination
         export_dir = ResumeExportService._get_export_dir(slug)
@@ -70,7 +77,7 @@ class ResumeExportService:
         output_path = export_dir / filename
 
         # 5. Render PDF with guaranteed one-page engine
-        render_result = render_pdf_guaranteed_one_page(manifest, output_path)
+        render_result = render_pdf_guaranteed_one_page(manifest, output_path, prohibited_terms=prohibited_terms)
 
         # 6. Validate generated file
         if not output_path.exists() or output_path.stat().st_size == 0:

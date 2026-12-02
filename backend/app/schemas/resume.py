@@ -113,10 +113,14 @@ class ResumeGenerateRequest(BaseModel):
     selected_skills: Optional[List[str]] = Field(None, description="Optional custom skill selections")
     provider_override: Optional[str] = Field(None, description="Optional AI provider override e.g. 'gemini', 'groq', 'offline'")
     resume_title: Optional[str] = Field(None, description="Optional custom title for this resume")
+    template_id: Optional[str] = Field("modern_professional", description="Selected resume template ID")
+    theme_config: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Custom theme color/font configuration")
 
 
 class ResumeUpdateRequest(BaseModel):
     resume_title: Optional[str] = None
+    template_id: Optional[str] = None
+    theme_config: Optional[Dict[str, Any]] = None
     editable_manifest: Optional[Dict[str, Any]] = None
 
 
@@ -127,6 +131,8 @@ class ResumeResponse(BaseModel):
     job_description_id: Optional[uuid.UUID] = None
     resume_title: str
     status: str = Field("draft", description="'draft' or 'approved'")
+    template_id: str = "modern_professional"
+    theme_config: Dict[str, Any] = Field(default_factory=dict)
     current_version: int
     editable_manifest: Dict[str, Any] = Field(default_factory=dict)
     created_at: datetime
@@ -163,6 +169,22 @@ class ResumeVersionResponse(BaseModel):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class AIAssistRequest(BaseModel):
+    action: str = Field(..., description="improve_summary | rewrite_bullet | suggest_action_verbs | tailor_to_jd")
+    current_text: str = Field(..., max_length=4000)
+    context_role: Optional[str] = None
+    context_skills: List[str] = Field(default_factory=list)
+    jd_keywords: List[str] = Field(default_factory=list)
+
+
+class AIAssistResponse(BaseModel):
+    original_text: str
+    suggestion: str
+    alternatives: List[str] = Field(default_factory=list)
+    factual_warning: str
+    analysis_mode: str
 
 
 # ==============================================================================

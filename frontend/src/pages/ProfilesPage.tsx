@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Users,
@@ -22,9 +23,13 @@ import {
   Save,
   Copy,
   X,
+  Github,
+  Upload,
 } from "lucide-react";
 import { profilesApi } from "@/services/api";
 import { useActiveProfile } from "@/context/ActiveProfileContext";
+import { useToast } from "@/components/ui/ToastContext";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import type {
   CandidateProfileDetail,
   ProjectResponse,
@@ -53,7 +58,14 @@ type ActiveTab =
 
 export const ProfilesPage: React.FC = () => {
   const queryClient = useQueryClient();
+  const toast = useToast();
   const { activeProfileSlug, setActiveProfileSlug } = useActiveProfile();
+  const [confirmState, setConfirmState] = useState<{
+    open: boolean;
+    title: string;
+    description: string;
+    onConfirm: () => void;
+  }>({ open: false, title: "", description: "", onConfirm: () => {} });
   const [activeTab, setActiveTab] = useState<ActiveTab>("overview");
 
   // Dialog States
@@ -87,8 +99,9 @@ export const ProfilesPage: React.FC = () => {
     onSuccess: (newProfile) => {
       queryClient.invalidateQueries({ queryKey: ["profiles-list"] });
       setActiveProfileSlug(newProfile.slug);
+      toast.success("Template cloned", `Switched to "${newProfile.full_name}".`);
     },
-    onError: (err: any) => alert(err.message),
+    onError: (err: any) => toast.error("Clone failed", err?.message || "Unexpected error"),
   });
 
   // 2. Fetch full detail of the selected candidate
@@ -143,10 +156,10 @@ export const ProfilesPage: React.FC = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["profile-detail", selectedSlug] });
       queryClient.invalidateQueries({ queryKey: ["profiles-list"] });
-      alert("Candidate profile updated successfully.");
+      toast.success("Profile updated", "Changes saved to your candidate profile.");
     },
     onError: (err: any) => {
-      alert(`Error updating profile: ${err.message}`);
+      toast.error("Update failed", err?.message || "Could not update profile.");
     },
   });
 
@@ -161,9 +174,10 @@ export const ProfilesPage: React.FC = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["profile-detail", selectedSlug] });
       queryClient.invalidateQueries({ queryKey: ["profiles-list"] });
+      toast.success(profileDetail?.is_archived ? "Profile restored" : "Profile archived");
     },
     onError: (err: any) => {
-      alert(`Archive action failed: ${err.message}`);
+      toast.error("Archive action failed", err?.message || "Unexpected error");
     },
   });
 
@@ -174,6 +188,7 @@ export const ProfilesPage: React.FC = () => {
       setActiveProfileSlug(newProf.slug);
       setIsNewProfileModalOpen(false);
       setFormError(null);
+      toast.success("Profile created", `Created "${newProf.full_name}".`);
     },
     onError: (err: any) => {
       setFormError(err.message || "Failed to create candidate profile");
@@ -185,9 +200,11 @@ export const ProfilesPage: React.FC = () => {
       profilesApi.deleteProject(profileDetail!.id, projectSlug),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["profile-detail", selectedSlug] });
+      setConfirmState((s) => ({ ...s, open: false }));
+      toast.success("Project removed");
     },
     onError: (err: any) => {
-      alert(`Cannot delete project: ${err.message}`);
+      toast.error("Cannot delete project", err?.message || "Unexpected error");
     },
   });
 
@@ -196,8 +213,9 @@ export const ProfilesPage: React.FC = () => {
       profilesApi.deleteSkill(profileDetail!.id, skillId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["profile-detail", selectedSlug] });
+      toast.success("Skill removed");
     },
-    onError: (err: any) => alert(err.message),
+    onError: (err: any) => toast.error("Delete failed", err?.message || "Unexpected error"),
   });
 
   const deleteEducationMutation = useMutation({
@@ -205,8 +223,10 @@ export const ProfilesPage: React.FC = () => {
       profilesApi.deleteEducation(profileDetail!.id, eduId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["profile-detail", selectedSlug] });
+      setConfirmState((s) => ({ ...s, open: false }));
+      toast.success("Education record removed");
     },
-    onError: (err: any) => alert(err.message),
+    onError: (err: any) => toast.error("Delete failed", err?.message || "Unexpected error"),
   });
 
   const deleteExperienceMutation = useMutation({
@@ -214,8 +234,10 @@ export const ProfilesPage: React.FC = () => {
       profilesApi.deleteExperience(profileDetail!.id, expId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["profile-detail", selectedSlug] });
+      setConfirmState((s) => ({ ...s, open: false }));
+      toast.success("Experience record removed");
     },
-    onError: (err: any) => alert(err.message),
+    onError: (err: any) => toast.error("Delete failed", err?.message || "Unexpected error"),
   });
 
   const deleteCertMutation = useMutation({
@@ -223,8 +245,9 @@ export const ProfilesPage: React.FC = () => {
       profilesApi.deleteCertification(profileDetail!.id, certId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["profile-detail", selectedSlug] });
+      toast.success("Certification removed");
     },
-    onError: (err: any) => alert(err.message),
+    onError: (err: any) => toast.error("Delete failed", err?.message || "Unexpected error"),
   });
 
   const deleteAchievementMutation = useMutation({
@@ -232,8 +255,9 @@ export const ProfilesPage: React.FC = () => {
       profilesApi.deleteAchievement(profileDetail!.id, achId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["profile-detail", selectedSlug] });
+      toast.success("Achievement removed");
     },
-    onError: (err: any) => alert(err.message),
+    onError: (err: any) => toast.error("Delete failed", err?.message || "Unexpected error"),
   });
 
   return (
@@ -242,24 +266,40 @@ export const ProfilesPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-text-primary flex items-center gap-2.5">
-            <Users className="w-6 h-6 text-forma-emerald" />
-            <span>Candidate Dossiers</span>
+            <Users className="w-6 h-6 text-indigo-400" />
+            <span>Candidate Profiles</span>
           </h1>
           <p className="text-xs sm:text-sm text-text-secondary mt-1">
-            Maintain verified candidate credentials, projects, and career milestones in strict PostgreSQL isolation.
+            Maintain verified candidate credentials, GitHub repositories, and career milestones in strict multi-tenant isolation.
           </p>
         </div>
 
-        <button
-          onClick={() => {
-            setFormError(null);
-            setIsNewProfileModalOpen(true);
-          }}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-forma bg-forma-navy hover:bg-forma-deep-navy dark:bg-forma-emerald dark:hover:bg-forma-emerald-hover text-white text-xs font-semibold transition-all shadow-subtle hover:shadow-card"
-        >
-          <Plus className="w-4 h-4" />
-          <span>New Candidate Profile</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to="/import"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-surface-border bg-surface-elevated hover:bg-surface-border text-text-primary text-xs font-semibold transition-colors"
+          >
+            <Upload className="w-3.5 h-3.5 text-indigo-400" />
+            <span>Import Resume</span>
+          </Link>
+          <Link
+            to="/github"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-surface-border bg-surface-elevated hover:bg-surface-border text-text-primary text-xs font-semibold transition-colors"
+          >
+            <Github className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Sync GitHub</span>
+          </Link>
+          <button
+            onClick={() => {
+              setFormError(null);
+              setIsNewProfileModalOpen(true);
+            }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all shadow-subtle hover:shadow-card"
+          >
+            <Plus className="w-4 h-4" />
+            <span>New Profile</span>
+          </button>
+        </div>
       </div>
 
       {/* Profile Selector Chips */}
@@ -567,10 +607,10 @@ export const ProfilesPage: React.FC = () => {
                       <span className="text-text-muted">Immediate Joiner:</span>
                       <span className="text-text-primary">{profileDetail.immediate_joiner ? "Yes" : "No"}</span>
                     </div>
-                    {profileDetail.slug === "sujal" && (
+                    {profileDetail.projects?.some((p) => p.is_fixed_project) && (
                       <div className="col-span-2 flex items-center gap-1.5 text-emerald-400 font-medium pt-1">
                         <Lock className="w-3.5 h-3.5" />
-                        <span>Fixed Position Safeguard: Bearing Fault Diagnosis locked at Position #2</span>
+                        <span>Contains pinned project safeguard</span>
                       </div>
                     )}
                   </div>
@@ -642,12 +682,15 @@ export const ProfilesPage: React.FC = () => {
                           <button
                             onClick={() => {
                               if (proj.is_fixed_project) {
-                                alert("Protected Project: Bearing Fault Diagnosis is pinned at position #2 and cannot be deleted.");
+                                toast.warning("Protected project", "Pinned project cannot be deleted directly.");
                                 return;
                               }
-                              if (confirm(`Delete project "${proj.title}"?`)) {
-                                deleteProjectMutation.mutate(proj.slug);
-                              }
+                              setConfirmState({
+                                open: true,
+                                title: `Delete "${proj.title}"?`,
+                                description: "Removes this project from your candidate profile.",
+                                onConfirm: () => deleteProjectMutation.mutate(proj.slug),
+                              });
                             }}
                             disabled={proj.is_fixed_project || profileDetail.is_archived}
                             className={`p-1.5 rounded text-xs transition-colors ${
@@ -811,11 +854,14 @@ export const ProfilesPage: React.FC = () => {
                           </div>
                         </div>
                         <button
-                          onClick={() => {
-                            if (confirm(`Delete experience record?`)) {
-                              deleteExperienceMutation.mutate(exp.id);
-                            }
-                          }}
+                          onClick={() =>
+                            setConfirmState({
+                              open: true,
+                              title: `Delete "${exp.role}"?`,
+                              description: "Removes this experience entry from your candidate profile.",
+                              onConfirm: () => deleteExperienceMutation.mutate(exp.id),
+                            })
+                          }
                           disabled={profileDetail.is_archived}
                           className="p-1.5 rounded text-text-muted hover:text-red-400 hover:bg-red-500/10 transition-colors"
                         >
@@ -877,11 +923,14 @@ export const ProfilesPage: React.FC = () => {
                         </div>
                       </div>
                       <button
-                        onClick={() => {
-                          if (confirm(`Delete education record?`)) {
-                            deleteEducationMutation.mutate(edu.id);
-                          }
-                        }}
+                        onClick={() =>
+                          setConfirmState({
+                            open: true,
+                            title: `Delete "${edu.degree}"?`,
+                            description: "Removes this education entry from your candidate profile.",
+                            onConfirm: () => deleteEducationMutation.mutate(edu.id),
+                          })
+                        }
                         disabled={profileDetail.is_archived}
                         className="p-1.5 rounded text-text-muted hover:text-red-400 hover:bg-red-500/10 transition-colors"
                       >
@@ -1054,6 +1103,16 @@ export const ProfilesPage: React.FC = () => {
           }}
         />
       )}
+
+      <ConfirmDialog
+        open={confirmState.open}
+        onClose={() => setConfirmState((s) => ({ ...s, open: false }))}
+        onConfirm={confirmState.onConfirm}
+        title={confirmState.title}
+        description={confirmState.description}
+        confirmLabel="Delete"
+        danger
+      />
     </div>
   );
 };
@@ -1133,7 +1192,7 @@ const NewProfileModal: React.FC<NewProfileModalProps> = ({
             <label className="block text-text-muted font-medium mb-1">Full Legal Name *</label>
             <input
               required
-              placeholder="e.g. Sujal Sunil Kadam"
+              placeholder="e.g. Jordan Patel"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               className="w-full bg-surface-elevated border border-surface-border rounded-lg px-3 py-2 text-text-primary focus:outline-none focus:border-brand-primary"
@@ -1143,7 +1202,7 @@ const NewProfileModal: React.FC<NewProfileModalProps> = ({
           <div>
             <label className="block text-text-muted font-medium mb-1">Display Name (Header)</label>
             <input
-              placeholder="e.g. SUJAL KADAM"
+              placeholder="e.g. JORDAN PATEL"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               className="w-full bg-surface-elevated border border-surface-border rounded-lg px-3 py-2 text-text-primary focus:outline-none focus:border-brand-primary"

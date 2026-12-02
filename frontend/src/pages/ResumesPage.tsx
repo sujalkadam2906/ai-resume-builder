@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Archive,
@@ -7,24 +7,27 @@ import {
   FileText,
   CheckCircle2,
   Clock,
-  ExternalLink,
   Sparkles,
-  Layers,
   History,
   X,
-  AlertCircle,
   Check,
   Search,
-  Filter,
   Target,
   Edit3,
+  Copy,
+  Trash2,
 } from "lucide-react";
 import { resumesApi, profilesApi } from "@/services/api";
 import { useActiveProfile } from "@/context/ActiveProfileContext";
-import type { ResumeResponse, ResumeVersionResponse } from "@/types/api";
+import { useToast } from "@/components/ui/ToastContext";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { resolveTemplateSpec } from "@/lib/templates";
+import type { ResumeResponse } from "@/types/api";
 
 export const ResumesPage: React.FC = () => {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const toast = useToast();
   const { activeProfileSlug } = useActiveProfile();
 
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -32,13 +35,16 @@ export const ResumesPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedResumeForHistory, setSelectedResumeForHistory] = useState<ResumeResponse | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [confirmApproveTarget, setConfirmApproveTarget] = useState<ResumeResponse | null>(null);
+  const [confirmDeleteTarget, setConfirmDeleteTarget] = useState<ResumeResponse | null>(null);
 
   const handleDownloadPdf = async (res: ResumeResponse) => {
     try {
       setDownloadingId(`${res.id}-pdf`);
       await resumesApi.downloadPdf(res.id, `${res.resume_title || "resume"}.pdf`);
+      toast.success("PDF downloaded", "Exported single-page ReportLab PDF.");
     } catch (err: any) {
-      alert(`Download failed: ${err.message || err}`);
+      toast.error("PDF download failed", err?.message || String(err));
     } finally {
       setDownloadingId(null);
     }
@@ -48,8 +54,9 @@ export const ResumesPage: React.FC = () => {
     try {
       setDownloadingId(`${res.id}-docx`);
       await resumesApi.downloadDocx(res.id, `${res.resume_title || "resume"}.docx`);
+      toast.success("DOCX downloaded", "Exported editable Word document.");
     } catch (err: any) {
-      alert(`Download failed: ${err.message || err}`);
+      toast.error("DOCX download failed", err?.message || String(err));
     } finally {
       setDownloadingId(null);
     }
@@ -82,10 +89,36 @@ export const ResumesPage: React.FC = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["resumes-library"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-resumes"] });
-      alert("Resume approved and locked for export!");
+      setConfirmApproveTarget(null);
+      toast.success("Resume approved & locked", "PDF and DOCX exports are now enabled.");
     },
     onError: (err: any) => {
-      alert(`Approval failed: ${err.message}`);
+      toast.error("Approval failed", err?.message || "Could not approve resume.");
+    },
+  });
+
+  const duplicateMutation = useMutation({
+    mutationFn: (resumeId: string) => resumesApi.duplicate(resumeId),
+    onSuccess: (cloned) => {
+      queryClient.invalidateQueries({ queryKey: ["resumes-library"] });
+      toast.success("Resume duplicated", `Created editable draft "${cloned.resume_title}".`);
+      navigate(`/builder?resume_id=${cloned.id}`);
+    },
+    onError: (err: any) => {
+      toast.error("Duplicate failed", err?.message || "Could not duplicate resume.");
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (resumeId: string) => resumesApi.delete(resumeId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["resumes-library"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-resumes"] });
+      setConfirmDeleteTarget(null);
+      toast.success("Resume deleted", "Removed from your library.");
+    },
+    onError: (err: any) => {
+      toast.error("Delete failed", err?.message || "Could not delete resume.");
     },
   });
 
@@ -107,8 +140,8 @@ export const ResumesPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-text-primary flex items-center gap-2.5">
-            <Archive className="w-6 h-6 text-forma-emerald" />
-            <span>Tailored Resume Archive</span>
+            <Archive className="w-6 h-6 text-indigo-400" />
+            <span>Tailored Resume Library</span>
           </h1>
           <p className="text-xs sm:text-sm text-text-secondary mt-1">
             Manage tailored applications, inspect version snapshots, and download certified one-page PDF/DOCX files.
@@ -117,7 +150,7 @@ export const ResumesPage: React.FC = () => {
 
         <Link
           to="/builder"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-forma bg-forma-navy hover:bg-forma-deep-navy dark:bg-forma-emerald dark:hover:bg-forma-emerald-hover text-white text-xs font-semibold transition-all shadow-subtle hover:shadow-card"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all shadow-subtle hover:shadow-card"
         >
           <Sparkles className="w-4 h-4" />
           <span>New Resume Draft</span>
@@ -227,8 +260,11 @@ export const ResumesPage: React.FC = () => {
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-surface-elevated text-text-muted border border-surface-border">
                       Version {res.current_version}
                     </span>
+                    <span className="text-[10px] px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-medium">
+                      {resolveTemplateSpec(res.template_id || manifest.template_id).name}
+                    </span>
                     {candidate && (
-                      <span className="text-[10px] px-2 py-0.5 rounded bg-brand-primary/10 text-brand-primary font-medium border border-brand-primary/20">
+                      <span className="text-[10px] px-2 py-0.5 rounded bg-surface-elevated text-text-secondary font-medium border border-surface-border">
                         {candidate.display_name || candidate.full_name}
                       </span>
                     )}
@@ -252,14 +288,14 @@ export const ResumesPage: React.FC = () => {
                 </div>
 
                 {/* Actions & Export Downloads */}
-                <div className="flex items-center gap-2 flex-wrap shrink-0">
+                <div className="flex items-center gap-1.5 flex-wrap shrink-0">
                   {/* Edit / Open in Editor Button */}
                   <Link
                     to={`/builder?resume_id=${res.id}`}
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-elevated hover:bg-surface-border text-xs text-text-primary font-medium border border-surface-border transition-colors shadow-2xs"
                   >
-                    <Edit3 className="w-3.5 h-3.5 text-brand-primary" />
-                    <span>{isApproved ? "View / Edit" : "Continue Editing"}</span>
+                    <Edit3 className="w-3.5 h-3.5 text-indigo-400" />
+                    <span>{isApproved ? "Studio" : "Edit"}</span>
                   </Link>
 
                   {/* Version History Button */}
@@ -270,6 +306,17 @@ export const ResumesPage: React.FC = () => {
                   >
                     <History className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">History</span>
+                  </button>
+
+                  {/* Duplicate */}
+                  <button
+                    onClick={() => duplicateMutation.mutate(res.id)}
+                    disabled={duplicateMutation.isPending}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-elevated hover:bg-surface-border text-xs text-text-secondary font-medium border border-surface-border transition-colors"
+                    title="Duplicate into editable draft"
+                  >
+                    <Copy className="w-3.5 h-3.5 text-indigo-400" />
+                    <span className="hidden md:inline">Duplicate</span>
                   </button>
 
                   {/* ATS Diagnostic Link */}
@@ -285,13 +332,9 @@ export const ResumesPage: React.FC = () => {
                   {/* Approve Action (if draft) */}
                   {!isApproved && (
                     <button
-                      onClick={() => {
-                        if (confirm(`Approve "${res.resume_title}" (v${res.current_version}) for final export?`)) {
-                          approveMutation.mutate(res.id);
-                        }
-                      }}
+                      onClick={() => setConfirmApproveTarget(res)}
                       disabled={approveMutation.isPending}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors shadow-xs"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors shadow-xs"
                       title="Promote draft to approved status"
                     >
                       <Check className="w-3.5 h-3.5" />
@@ -340,6 +383,16 @@ export const ResumesPage: React.FC = () => {
                       <span>DOCX</span>
                     </button>
                   )}
+
+                  {/* Delete */}
+                  <button
+                    onClick={() => setConfirmDeleteTarget(res)}
+                    className="p-1.5 rounded-lg text-text-muted hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                    title="Delete resume"
+                    aria-label={`Delete ${res.resume_title}`}
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </div>
             );
@@ -354,6 +407,29 @@ export const ResumesPage: React.FC = () => {
           onClose={() => setSelectedResumeForHistory(null)}
         />
       )}
+
+      <ConfirmDialog
+        open={Boolean(confirmApproveTarget)}
+        onClose={() => setConfirmApproveTarget(null)}
+        onConfirm={() => confirmApproveTarget && approveMutation.mutate(confirmApproveTarget.id)}
+        title="Approve resume for export?"
+        description={`Locks "${confirmApproveTarget?.resume_title || "this resume"}" (v${
+          confirmApproveTarget?.current_version ?? 1
+        }) and unlocks PDF & DOCX downloads.`}
+        confirmLabel="Approve & Lock"
+        loading={approveMutation.isPending}
+      />
+
+      <ConfirmDialog
+        open={Boolean(confirmDeleteTarget)}
+        onClose={() => setConfirmDeleteTarget(null)}
+        onConfirm={() => confirmDeleteTarget && deleteMutation.mutate(confirmDeleteTarget.id)}
+        title="Delete this resume?"
+        description={`Permanently remove "${confirmDeleteTarget?.resume_title || "this resume"}" and all its snapshots.`}
+        confirmLabel="Delete Resume"
+        danger
+        loading={deleteMutation.isPending}
+      />
     </div>
   );
 };

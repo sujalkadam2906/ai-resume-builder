@@ -10,6 +10,8 @@ import {
   Settings,
   X,
   Sparkles,
+  Github,
+  Upload,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FormaLogo } from "@/components/brand/FormaLogo";
@@ -24,6 +26,8 @@ interface SidebarProps {
 const navItems = [
   { name: "Workspace", href: "/dashboard", icon: LayoutDashboard },
   { name: "Candidate Profiles", href: "/profiles", icon: Users },
+  { name: "GitHub Sync", href: "/github", icon: Github },
+  { name: "Import Resume", href: "/import", icon: Upload },
   { name: "Job Descriptions", href: "/job-descriptions", icon: Briefcase },
   { name: "Resume Builder", href: "/builder", icon: PenTool },
   { name: "Resume Library", href: "/resumes", icon: Archive },
@@ -74,8 +78,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {/* Navigation Items */}
           <div className="p-4 space-y-1">
-            <div className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-[#B79A65]">
-              Editorial Suite
+            <div className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-text-muted">
+              Workspace Suite
             </div>
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -88,7 +92,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     cn(
                       "flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition-all",
                       isActive
-                        ? "bg-[#17263C] text-white dark:bg-[#F7F5F0] dark:text-[#101B2B] font-semibold shadow-xs"
+                        ? "bg-indigo-600 text-white font-semibold shadow-sm shadow-indigo-500/20"
                         : "text-text-secondary hover:text-text-primary hover:bg-surface-elevated"
                     )
                   }
@@ -108,8 +112,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted">
                 Engine Status
               </span>
-              <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[#315C4B] dark:text-[#45826A]">
-                <span className="w-2 h-2 rounded-full bg-[#315C4B] dark:bg-[#45826A] animate-pulse" />
+              <span className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-500">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                 {apiReady ? "Active" : "Connecting"}
               </span>
             </div>

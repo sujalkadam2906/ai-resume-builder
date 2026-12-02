@@ -18,6 +18,13 @@ from backend.app.models.resume import (
     ATSEvaluation,
     FileAsset,
 )
+from backend.app.models.github import (
+    GitHubConnection,
+    GitHubRepository,
+)
+from backend.app.models.resume_import import (
+    ResumeImport,
+)
 
 __all__ = [
     "Base",
@@ -36,4 +43,7 @@ __all__ = [
     "ResumeVersion",
     "ATSEvaluation",
     "FileAsset",
+    "GitHubConnection",
+    "GitHubRepository",
+    "ResumeImport",
 ]

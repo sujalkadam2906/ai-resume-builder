@@ -23,6 +23,8 @@ import {
 } from "lucide-react";
 import { jobDescriptionsApi, profilesApi } from "@/services/api";
 import { useActiveProfile } from "@/context/ActiveProfileContext";
+import { useToast } from "@/components/ui/ToastContext";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import type {
   JobDescriptionResponse,
   JobDescriptionAnalysisResponse,
@@ -32,11 +34,13 @@ import type {
 
 export const JobDescriptionsPage: React.FC = () => {
   const queryClient = useQueryClient();
+  const toast = useToast();
   const { activeProfileSlug } = useActiveProfile();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedJdId, setSelectedJdId] = useState<string | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
 
   // 1. Fetch Job Descriptions
   const {
@@ -92,9 +96,10 @@ export const JobDescriptionsPage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["jd-analysis", activeJd?.id] });
       queryClient.invalidateQueries({ queryKey: ["jd-match", activeJd?.id, activeProfileSlug] });
       queryClient.invalidateQueries({ queryKey: ["job-descriptions-list"] });
+      toast.success("Requirements analyzed", "Skills and match score updated.");
     },
     onError: (err: any) => {
-      alert(`Analysis failed: ${err.message}`);
+      toast.error("Analysis failed", err?.message || "Unexpected error");
     },
   });
 
@@ -103,9 +108,11 @@ export const JobDescriptionsPage: React.FC = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["job-descriptions-list"] });
       setSelectedJdId(null);
+      setDeleteTargetId(null);
+      toast.success("Job description deleted");
     },
     onError: (err: any) => {
-      alert(`Delete failed: ${err.message}`);
+      toast.error("Delete failed", err?.message || "Unexpected error");
     },
   });
 
@@ -115,7 +122,7 @@ export const JobDescriptionsPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-text-primary flex items-center gap-2.5">
-            <Briefcase className="w-6 h-6 text-forma-emerald" />
+            <Briefcase className="w-6 h-6 text-indigo-400" />
             <span>Target Job Descriptions</span>
           </h1>
           <p className="text-xs sm:text-sm text-text-secondary mt-1">
@@ -125,7 +132,7 @@ export const JobDescriptionsPage: React.FC = () => {
 
         <button
           onClick={() => setIsAddModalOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-forma bg-forma-navy hover:bg-forma-deep-navy dark:bg-forma-emerald dark:hover:bg-forma-emerald-hover text-white text-xs font-semibold transition-all shadow-subtle hover:shadow-card"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all shadow-subtle hover:shadow-card"
         >
           <Plus className="w-4 h-4" />
           <span>Add Job Description</span>
@@ -278,11 +285,7 @@ export const JobDescriptionsPage: React.FC = () => {
                     </Link>
 
                     <button
-                      onClick={() => {
-                        if (confirm(`Delete this job description?`)) {
-                          deleteJdMutation.mutate(activeJd.id);
-                        }
-                      }}
+                      onClick={() => setDeleteTargetId(activeJd.id)}
                       className="p-1.5 rounded-lg text-text-muted hover:text-red-400 hover:bg-red-500/10 transition-colors"
                       title="Delete Posting"
                     >
@@ -529,6 +532,17 @@ export const JobDescriptionsPage: React.FC = () => {
           }}
         />
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTargetId)}
+        onClose={() => setDeleteTargetId(null)}
+        onConfirm={() => deleteTargetId && deleteJdMutation.mutate(deleteTargetId)}
+        title="Delete this job description?"
+        description="Removes the job posting and its requirement breakdown."
+        confirmLabel="Delete"
+        danger
+        loading={deleteJdMutation.isPending}
+      />
     </div>
   );
 };

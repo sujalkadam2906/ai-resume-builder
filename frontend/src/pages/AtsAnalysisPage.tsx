@@ -19,10 +19,12 @@ import {
   Clock,
 } from "lucide-react";
 import { resumesApi } from "@/services/api";
+import { useToast } from "@/components/ui/ToastContext";
 import type { ATSEvaluationResponse, ResumeResponse } from "@/types/api";
 
 export const AtsAnalysisPage: React.FC = () => {
   const queryClient = useQueryClient();
+  const toast = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const preselectedResumeId = searchParams.get("resume_id") || "";
 
@@ -55,7 +57,7 @@ export const AtsAnalysisPage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ["ats-evaluations", currentResumeId] });
     },
     onError: (err: any) => {
-      alert(`ATS evaluation failed: ${err.message}`);
+      toast.error("ATS evaluation failed", err?.message || "Unexpected error");
     },
   });
 
@@ -73,7 +75,7 @@ export const AtsAnalysisPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-text-primary flex items-center gap-2.5">
-            <Target className="w-6 h-6 text-forma-gold" />
+            <Target className="w-6 h-6 text-indigo-400" />
             <span>ATS Diagnostic Engine</span>
           </h1>
           <p className="text-xs sm:text-sm text-text-secondary mt-1">
@@ -85,16 +87,16 @@ export const AtsAnalysisPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <Link
               to={`/builder?resume_id=${currentResumeId}`}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-forma bg-surface-elevated hover:bg-surface-border text-xs text-text-primary font-medium border border-surface-border transition-colors shadow-2xs"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-elevated hover:bg-surface-border text-xs text-text-primary font-medium border border-surface-border transition-colors shadow-2xs"
             >
-              <Edit3 className="w-3.5 h-3.5 text-forma-emerald" />
-              <span>Edit in Builder</span>
+              <Edit3 className="w-3.5 h-3.5 text-indigo-400" />
+              <span>Edit in Studio</span>
             </Link>
 
             <button
               onClick={() => evaluateMutation.mutate(currentResumeId)}
               disabled={evaluateMutation.isPending}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-forma bg-forma-navy hover:bg-forma-deep-navy dark:bg-forma-emerald dark:hover:bg-forma-emerald-hover text-white text-xs font-semibold transition-all shadow-subtle disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all shadow-subtle disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${evaluateMutation.isPending ? "animate-spin" : ""}`} />
               <span>{evaluateMutation.isPending ? "Analyzing Keywords..." : "Run ATS Diagnostic"}</span>

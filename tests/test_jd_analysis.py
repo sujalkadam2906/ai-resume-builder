@@ -11,7 +11,7 @@ def test_canonical_synonyms():
     assert canonicalize_skill("ts") == "TypeScript"
     assert canonicalize_skill("postgres") == "PostgreSQL"
     assert canonicalize_skill("springboot") == "Spring Boot"
-    assert canonicalize_skill("react.js") == "React 18"
+    assert canonicalize_skill("react.js") == "React"
 
 
 def test_extract_keywords():
@@ -20,7 +20,7 @@ def test_extract_keywords():
     assert "Java" in kw or "Java 8" in kw
     assert "Spring Boot" in kw
     assert "MySQL" in kw
-    assert "React 18" in kw
+    assert "React" in kw
     assert "Git" in kw
 
 

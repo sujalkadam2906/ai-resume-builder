@@ -499,10 +499,14 @@ export interface ResumeGenerateRequest {
   selected_skills?: string[];
   provider_override?: string;
   resume_title?: string;
+  template_id?: string;
+  theme_config?: Record<string, any>;
 }
 
 export interface ResumeUpdateRequest {
   resume_title?: string;
+  template_id?: string;
+  theme_config?: Record<string, any>;
   editable_manifest?: ResumeContentManifest | Record<string, any>;
 }
 
@@ -595,6 +599,9 @@ export interface ResumeContentManifest {
   research_publications?: Array<{ title: string; venue: string; year: number; doi?: string; doi_url?: string }>;
   certifications?: string[];
   tailoring_notes?: string[];
+  template_id?: string;
+  theme_config?: Record<string, any>;
+  section_order?: string[] | null;
   created_at?: string | null;
 }
 
@@ -604,6 +611,8 @@ export interface ResumeResponse {
   job_description_id?: string | null;
   resume_title: string;
   status: "draft" | "approved";
+  template_id?: string;
+  theme_config?: Record<string, any>;
   current_version: number;
   editable_manifest: ResumeContentManifest;
   created_at: string;
@@ -653,4 +662,180 @@ export interface ATSEvaluationResponse {
   suggestions: string[];
   disclaimer: string;
   created_at: string;
+}
+
+// ==============================================================================
+// 5. Curated Resume Templates & Contextual AI Assist
+// ==============================================================================
+
+export interface ResumeTemplateSpec {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  ats_compatibility_note: string;
+  is_ats_recommended: boolean;
+  primary_hex: string;
+  accent_hex: string;
+  heading_bg_hex?: string | null;
+  divider_hex: string;
+  font_family: "serif" | "sans";
+  heading_style: "shaded_bar" | "underline" | "clean_rule" | "caps_accent";
+  header_alignment: "center" | "left";
+  show_page_border: boolean;
+  default_section_order: string[];
+}
+
+export interface AIAssistRequest {
+  action: "improve_summary" | "rewrite_bullet" | "suggest_action_verbs" | "tailor_to_jd";
+  current_text: string;
+  context_role?: string;
+  context_skills?: string[];
+  jd_keywords?: string[];
+}
+
+export interface AIAssistResponse {
+  original_text: string;
+  suggestion: string;
+  alternatives: string[];
+  factual_warning: string;
+  analysis_mode: string;
+}
+
+// ==============================================================================
+// 6. GitHub Discovery & Synchronization Schemas
+// ==============================================================================
+
+export interface GitHubConnectionResponse {
+  id: string;
+  user_id: string;
+  github_user_id: string;
+  github_username: string;
+  avatar_url?: string | null;
+  token_scope?: string | null;
+  allow_private_repos: boolean;
+  allow_ai_private_analysis: boolean;
+  connection_status: "connected" | "expired" | "revoked" | "disconnected";
+  last_sync_at?: string | null;
+  last_sync_status?: string | null;
+  last_sync_error?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface GitHubStatusResponse {
+  connected: boolean;
+  oauth_configured: boolean;
+  connection?: GitHubConnectionResponse | null;
+  counts: {
+    total?: number;
+    newly_discovered?: number;
+    recommended?: number;
+    imported?: number;
+    needs_update?: number;
+  };
+}
+
+export interface GitHubSyncResponse {
+  status: string;
+  newly_discovered: number;
+  updated_repos: number;
+  unchanged_repos: number;
+  removed_upstream: number;
+  total_repositories: number;
+  rate_limit_remaining?: number | null;
+  rate_limit_reset_at?: string | null;
+  message: string;
+}
+
+export interface GitHubRepositoryResponse {
+  id: string;
+  github_repo_id: string;
+  full_name: string;
+  name: string;
+  description?: string | null;
+  html_url: string;
+  homepage_url?: string | null;
+  is_private: boolean;
+  is_fork: boolean;
+  is_archived: boolean;
+  is_deleted_upstream: boolean;
+  primary_language?: string | null;
+  languages: Record<string, number>;
+  topics: string[];
+  stars_count: number;
+  forks_count: number;
+  size_kb: number;
+  repo_created_at?: string | null;
+  repo_updated_at?: string | null;
+  repo_pushed_at?: string | null;
+  last_commit_sha?: string | null;
+  last_commit_at?: string | null;
+  recent_commit_count: number;
+  readme_excerpt?: string | null;
+  relevance_score: number;
+  score_breakdown: {
+    target_role_relevance?: number;
+    originality_ownership?: number;
+    project_completeness?: number;
+    tech_stack_depth?: number;
+    recent_development?: number;
+    documentation_quality?: number;
+    flags?: string[];
+    reasons?: string[];
+    detected_skills?: string[];
+    duplicate_match?: string | null;
+  };
+  ai_summary: {
+    suggested_title?: string;
+    suggested_subtitle?: string;
+    suggested_bullets?: string[];
+    verified_skills?: string[];
+    links?: Array<{ label: string; url: string }>;
+    needs_user_confirmation?: string[];
+    analysis_mode?: string;
+  };
+  discovery_category: "newly_discovered" | "recently_changed" | "recommended" | "discovered" | "low_signal";
+  import_status: "pending" | "imported" | "ignored" | "needs_update" | "removed";
+  imported_project_id?: string | null;
+  manual_override: boolean;
+  last_synced_at?: string | null;
+}
+
+// ==============================================================================
+// 7. Existing Resume Import Schemas
+// ==============================================================================
+
+export interface ResumeImportResponse {
+  id: string;
+  user_id: string;
+  target_profile_id?: string | null;
+  source_filename: string;
+  file_type: string;
+  file_size_bytes: number;
+  status: "pending_review" | "confirmed" | "discarded" | "failed";
+  extracted_data: Record<string, any>;
+  conflicts: Array<{
+    id: string;
+    section: string;
+    field: string;
+    label: string;
+    existing_value: string;
+    imported_value: string;
+    recommended_action: "keep_existing" | "use_imported" | "keep_both";
+  }>;
+  extraction_warnings: string[];
+  injection_flags: string[];
+  confirmed_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ResumeImportConfirmRequest {
+  mode: "merge" | "replace" | "create_new";
+  target_profile_id?: string | null;
+  new_profile_name?: string | null;
+  reviewed_data: Record<string, any>;
+  conflict_resolutions: Record<string, "keep_existing" | "use_imported" | "keep_both">;
+  selected_sections: string[];
 }

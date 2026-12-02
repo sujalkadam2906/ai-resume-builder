@@ -112,9 +112,13 @@ class ResumeGenerationService:
             profile_config=profile_config,
         )
 
-        # Apply optional custom skills selection
+        # Apply optional custom skills selection and template config
         if request.selected_skills:
             manifest.ordered_skills["Custom Selected Skills"] = request.selected_skills
+        chosen_template = getattr(request, "template_id", None) or "modern_professional"
+        chosen_theme_cfg = getattr(request, "theme_config", None) or {}
+        manifest.template_id = chosen_template
+        manifest.theme_config = chosen_theme_cfg
 
         manifest_dict = manifest.model_dump()
 
@@ -134,6 +138,8 @@ class ResumeGenerationService:
             job_description_id=jd.id,
             resume_title=title,
             status="draft",
+            template_id=chosen_template,
+            theme_config=chosen_theme_cfg,
             current_version=1,
             editable_manifest=manifest_dict,
         )

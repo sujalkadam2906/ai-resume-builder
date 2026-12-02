@@ -4,35 +4,35 @@
 
 @layer base {
   :root {
-    --bg-primary: #F7F5F0;
-    --bg-subtle: #EFECE6;
+    --bg-primary: #F8FAFC;
+    --bg-subtle: #F1F5F9;
     --surface-bg: #FFFFFF;
-    --surface-elevated: #FDFBF7;
-    --surface-border: #E5E7EB;
-    --text-primary: #101B2B;
-    --text-secondary: #4A5568;
-    --text-muted: #687386;
+    --surface-elevated: #F8FAFC;
+    --surface-border: #E2E8F0;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #64748B;
 
-    --brand-primary: #17263C;
-    --brand-hover: #101B2B;
-    --brand-secondary: #315C4B;
-    --brand-gold: #B79A65;
+    --brand-primary: #4F46E5;
+    --brand-hover: #4338CA;
+    --brand-secondary: #10B981;
+    --brand-accent: #6366F1;
   }
 
   .dark {
-    --bg-primary: #0D1522;
-    --bg-subtle: #121D2D;
-    --surface-bg: #152234;
-    --surface-elevated: #1B2B42;
-    --surface-border: #22344D;
-    --text-primary: #F7F5F0;
-    --text-secondary: #9DA8B8;
-    --text-muted: #687A90;
+    --bg-primary: #090D16;
+    --bg-subtle: #0D1320;
+    --surface-bg: #111827;
+    --surface-elevated: #172033;
+    --surface-border: #232F46;
+    --text-primary: #F8FAFC;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
 
-    --brand-primary: #386A56;
-    --brand-hover: #45826A;
-    --brand-secondary: #315C4B;
-    --brand-gold: #C4A977;
+    --brand-primary: #6366F1;
+    --brand-hover: #4F46E5;
+    --brand-secondary: #10B981;
+    --brand-accent: #818CF8;
   }
 }
 
@@ -48,9 +48,22 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* Editorial headline utility */
 .font-editorial {
   font-family: 'Newsreader', 'Playfair Display', Georgia, serif;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Custom subtle scrollbars */

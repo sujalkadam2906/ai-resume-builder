@@ -18,6 +18,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useActiveProfile } from "@/context/ActiveProfileContext";
+import { useToast } from "@/components/ui/ToastContext";
 import { profilesApi } from "@/services/api";
 
 interface HeaderProps {
@@ -33,6 +34,7 @@ export const Header: React.FC<HeaderProps> = ({
   const { theme, setTheme } = useTheme();
   const { activeProfileSlug, setActiveProfileSlug } = useActiveProfile();
   const { user, signOut } = useAuth();
+  const toast = useToast();
   const queryClient = useQueryClient();
 
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
@@ -50,8 +52,9 @@ export const Header: React.FC<HeaderProps> = ({
       queryClient.invalidateQueries({ queryKey: ["profiles-list"] });
       setActiveProfileSlug(newProfile.slug);
       setIsProfileDropdownOpen(false);
+      toast.success("Profile cloned", `Switched to "${newProfile.display_name || newProfile.full_name}"`);
     },
-    onError: (err: any) => alert(err.message),
+    onError: (err: any) => toast.error("Failed to clone profile", err?.message || "Unexpected error"),
   });
 
   const profiles = profilesData?.items || [];
@@ -93,10 +96,14 @@ export const Header: React.FC<HeaderProps> = ({
         return "Workspace Overview";
       case "/profiles":
         return "Candidate Profiles";
+      case "/github":
+        return "GitHub Project Sync";
+      case "/import":
+        return "Import Existing Resume";
       case "/job-descriptions":
         return "Target Job Descriptions";
       case "/builder":
-        return "Resume Synthesis";
+        return "Resume Studio";
       case "/resumes":
       case "/history":
         return "Tailored Resume Library";
@@ -126,7 +133,7 @@ export const Header: React.FC<HeaderProps> = ({
             {getPageTitle(location.pathname)}
           </h1>
           <span className="hidden sm:inline text-text-muted text-xs">·</span>
-          <span className="hidden sm:inline text-[11px] font-sans uppercase tracking-widest text-[#B79A65] font-semibold">
+          <span className="hidden sm:inline text-[11px] font-sans uppercase tracking-widest text-indigo-400 font-semibold">
             FormaCV
           </span>
         </div>
@@ -141,7 +148,7 @@ export const Header: React.FC<HeaderProps> = ({
             title="Light theme"
             className={`p-1.5 rounded-md text-xs transition-colors ${
               theme === "light"
-                ? "bg-surface text-[#17263C] shadow-xs font-semibold"
+                ? "bg-surface text-indigo-600 shadow-xs font-semibold"
                 : "text-text-muted hover:text-text-primary"
             }`}
           >
@@ -152,7 +159,7 @@ export const Header: React.FC<HeaderProps> = ({
             title="Dark theme"
             className={`p-1.5 rounded-md text-xs transition-colors ${
               theme === "dark"
-                ? "bg-surface text-[#B79A65] shadow-xs font-semibold"
+                ? "bg-surface text-indigo-400 shadow-xs font-semibold"
                 : "text-text-muted hover:text-text-primary"
             }`}
           >
@@ -177,7 +184,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
             className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-surface-elevated hover:bg-surface-border/60 border border-surface-border text-xs transition-all shadow-subtle"
           >
-            <div className="w-6 h-6 rounded-md bg-[#17263C] dark:bg-[#F7F5F0] text-white dark:text-[#101B2B] flex items-center justify-center font-serif font-bold text-xs">
+            <div className="w-6 h-6 rounded-md bg-indigo-600 text-white flex items-center justify-center font-semibold text-xs">
               {activeProfile.display_name?.charAt(0) || activeProfile.full_name?.charAt(0) || "U"}
             </div>
             <div className="text-left hidden sm:block max-w-[120px] md:max-w-[160px]">
@@ -194,7 +201,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Dropdown Menu */}
           {isProfileDropdownOpen && (
             <div className="absolute right-0 mt-2 w-72 bg-surface border border-surface-border rounded-xl shadow-elevated py-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">
-              <div className="px-3.5 py-2 border-b border-surface-border text-[10px] font-bold uppercase tracking-wider text-[#B79A65] flex items-center justify-between">
+              <div className="px-3.5 py-2 border-b border-surface-border text-[10px] font-bold uppercase tracking-wider text-indigo-400 flex items-center justify-between">
                 <span>Active Profile</span>
                 <span className="text-[9px] text-text-muted font-mono">Isolated</span>
               </div>
@@ -211,16 +218,16 @@ export const Header: React.FC<HeaderProps> = ({
                       }}
                       className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-left text-xs transition-colors ${
                         isSelected
-                          ? "bg-[#17263C]/10 dark:bg-white/10 text-text-primary font-semibold"
+                          ? "bg-indigo-500/15 text-text-primary font-semibold border border-indigo-500/20"
                           : "text-text-secondary hover:text-text-primary hover:bg-surface-elevated"
                       }`}
                     >
                       <div className="flex items-center gap-2.5 truncate">
                         <div
-                          className={`w-6 h-6 rounded-md flex items-center justify-center text-xs font-serif font-bold ${
+                          className={`w-6 h-6 rounded-md flex items-center justify-center text-xs font-semibold ${
                             p.is_synthetic
-                              ? "bg-[#B79A65]/15 text-[#8F7546] dark:text-[#D4BC8B]"
-                              : "bg-[#315C4B]/15 text-[#315C4B] dark:text-[#88C4A6]"
+                              ? "bg-amber-500/15 text-amber-400"
+                              : "bg-indigo-500/15 text-indigo-400"
                           }`}
                         >
                           {p.display_name?.charAt(0) || "P"}
@@ -230,14 +237,14 @@ export const Header: React.FC<HeaderProps> = ({
                           <div className="text-[10px] text-text-muted flex items-center gap-1.5">
                             <span className="font-mono">{p.slug}</span>
                             {p.is_synthetic ? (
-                              <span className="text-[9px] px-1 py-0.2 rounded bg-[#B79A65]/10 text-[#8F7546] dark:text-[#D4BC8B]">Template</span>
+                              <span className="text-[9px] px-1 py-0.2 rounded bg-amber-500/15 text-amber-400">Template</span>
                             ) : (
-                              <span className="text-[9px] px-1 py-0.2 rounded bg-[#315C4B]/10 text-[#315C4B] dark:text-[#88C4A6]">Personal</span>
+                              <span className="text-[9px] px-1 py-0.2 rounded bg-emerald-500/15 text-emerald-400">Personal</span>
                             )}
                           </div>
                         </div>
                       </div>
-                      {isSelected && <Check className="w-3.5 h-3.5 text-[#315C4B] dark:text-[#88C4A6] shrink-0" />}
+                      {isSelected && <Check className="w-3.5 h-3.5 text-indigo-400 shrink-0" />}
                     </button>
                   );
                 })}
@@ -249,7 +256,7 @@ export const Header: React.FC<HeaderProps> = ({
                   <button
                     onClick={() => cloneMutation.mutate(activeProfile.slug)}
                     disabled={cloneMutation.isPending}
-                    className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-[#315C4B]/10 hover:bg-[#315C4B]/20 text-[#315C4B] dark:text-[#88C4A6] text-xs font-semibold transition-colors"
+                    className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 text-xs font-semibold transition-colors"
                   >
                     <Copy className="w-3.5 h-3.5" />
                     <span>{cloneMutation.isPending ? "Cloning..." : "Clone Template to My Workspace"}</span>

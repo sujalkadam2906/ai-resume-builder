@@ -28,7 +28,7 @@ export const LandingPage: React.FC = () => {
             <FormaLogo size="md" withTagline={false} />
           </Link>
 
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-text-secondary">
+          <nav className="hidden lg:flex items-center gap-8 text-sm font-medium text-text-secondary whitespace-nowrap">
             <a href="#method" className="hover:text-text-primary transition-colors">
               The Method
             </a>
@@ -55,11 +55,11 @@ export const LandingPage: React.FC = () => {
             </a>
           </nav>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             {session ? (
               <button
                 onClick={() => navigate("/dashboard")}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium bg-[#17263C] text-white hover:bg-[#101B2B] dark:bg-[#F7F5F0] dark:text-[#101B2B] dark:hover:bg-white shadow-sm transition-all"
+                className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm transition-all whitespace-nowrap shrink-0"
               >
                 Go to Workspace
                 <ArrowRight className="w-4 h-4" />
@@ -68,16 +68,16 @@ export const LandingPage: React.FC = () => {
               <>
                 <Link
                   to="/login"
-                  className="text-sm font-semibold text-text-secondary hover:text-text-primary px-3 py-2 transition-colors"
+                  className="text-xs sm:text-sm font-semibold text-text-secondary hover:text-text-primary px-2.5 sm:px-3 py-2 transition-colors whitespace-nowrap shrink-0"
                 >
                   Sign In
                 </Link>
                 <Link
                   to="/signup"
-                  className="inline-flex items-center gap-2 px-4.5 py-2 rounded-lg text-sm font-semibold bg-[#17263C] text-[#F7F5F0] hover:bg-[#101B2B] dark:bg-[#F7F5F0] dark:text-[#101B2B] dark:hover:bg-white shadow-sm hover:shadow-md transition-all"
+                  className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm hover:shadow-md transition-all whitespace-nowrap shrink-0"
                 >
                   Create My Resume
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </Link>
               </>
             )}
@@ -87,16 +87,16 @@ export const LandingPage: React.FC = () => {
 
       {/* Hero Section */}
       <section className="relative pt-16 pb-20 md:pt-24 md:pb-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center">
-        {/* Subtle Gold / Editorial Badge */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#B79A65]/40 bg-[#B79A65]/10 text-[#8F7546] dark:text-[#D4BC8B] text-xs font-semibold uppercase tracking-wider mb-8 animate-fade-in">
+        {/* Accent Pill Badge */}
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 text-indigo-400 text-xs font-semibold uppercase tracking-wider mb-8 animate-fade-in">
           <Sparkles className="w-3.5 h-3.5" />
-          <span>The Editorial Resume Synthesis Platform</span>
+          <span>The Precision AI Resume Studio</span>
         </div>
 
         {/* Editorial Headline */}
         <h1 className="font-serif text-4xl sm:text-6xl lg:text-7xl font-medium tracking-tight text-text-primary max-w-4xl mx-auto leading-[1.12]">
           Craft a career that{" "}
-          <span className="italic font-normal text-[#315C4B] dark:text-[#45826A]">
+          <span className="italic font-normal text-indigo-400">
             gets noticed.
           </span>
         </h1>
@@ -110,7 +110,7 @@ export const LandingPage: React.FC = () => {
         <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
           <Link
             to={session ? "/builder" : "/signup"}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-lg text-base font-semibold bg-[#17263C] text-white hover:bg-[#101B2B] dark:bg-[#F7F5F0] dark:text-[#101B2B] dark:hover:bg-white shadow-card hover:shadow-elevated transition-all"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-lg text-base font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-card hover:shadow-elevated transition-all"
           >
             Create My Resume
             <ArrowRight className="w-4 h-4" />
@@ -126,21 +126,21 @@ export const LandingPage: React.FC = () => {
         {/* Trust Points */}
         <div className="mt-14 pt-8 border-t border-surface-border/60 max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-6 text-left">
           <div className="flex items-start gap-3">
-            <CheckCircle2 className="w-5 h-5 text-[#315C4B] dark:text-[#45826A] shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
             <div>
               <div className="text-sm font-semibold text-text-primary">Zero Hallucinations</div>
               <div className="text-xs text-text-muted mt-0.5">Synthesizes only from your verified project record.</div>
             </div>
           </div>
           <div className="flex items-start gap-3">
-            <CheckCircle2 className="w-5 h-5 text-[#315C4B] dark:text-[#45826A] shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
             <div>
               <div className="text-sm font-semibold text-text-primary">Strict 1-Page A4 Parity</div>
               <div className="text-xs text-text-muted mt-0.5">ReportLab PDF & DOCX with millimetre typographical precision.</div>
             </div>
           </div>
           <div className="flex items-start gap-3">
-            <CheckCircle2 className="w-5 h-5 text-[#315C4B] dark:text-[#45826A] shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
             <div>
               <div className="text-sm font-semibold text-text-primary">Private Multi-Tenant Isolation</div>
               <div className="text-xs text-text-muted mt-0.5">Row-level security ensures your data is strictly yours.</div>
@@ -153,7 +153,7 @@ export const LandingPage: React.FC = () => {
       <section id="method" className="py-16 md:py-24 bg-surface border-y border-surface-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-[#B79A65]">
+            <h2 className="text-xs font-bold uppercase tracking-widest text-indigo-400">
               Deterministic Architecture
             </h2>
             <p className="font-serif text-3xl sm:text-4xl font-medium mt-3 text-text-primary">
@@ -166,21 +166,21 @@ export const LandingPage: React.FC = () => {
 
           {/* Interactive Document Preview Mockup */}
           <div className="relative mx-auto max-w-5xl rounded-2xl border border-surface-border bg-background shadow-elevated p-4 sm:p-8">
-            <div className="flex items-center justify-between pb-6 border-b border-surface-border">
-              <div className="flex items-center gap-3">
-                <div className="w-3 h-3 rounded-full bg-red-400" />
-                <div className="w-3 h-3 rounded-full bg-amber-400" />
-                <div className="w-3 h-3 rounded-full bg-emerald-400" />
-                <span className="text-xs text-text-muted font-mono ml-2">
-                  FormaCV Document Engine v1.0 — A4 Strict Single-Page
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-6 border-b border-surface-border">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-3 h-3 rounded-full bg-red-400 shrink-0" />
+                <div className="w-3 h-3 rounded-full bg-amber-400 shrink-0" />
+                <div className="w-3 h-3 rounded-full bg-emerald-400 shrink-0" />
+                <span className="text-xs text-text-muted font-mono ml-1 truncate">
+                  FormaCV Document Engine v1.0 — A4 Single-Page
                 </span>
               </div>
-              <div className="flex items-center gap-3">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#E8F0EB] dark:bg-[#315C4B]/30 text-[#315C4B] dark:text-[#88C4A6] border border-[#315C4B]/20">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
+              <div className="flex items-center gap-2.5 flex-wrap shrink-0">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 whitespace-nowrap shrink-0">
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                   ATS Readiness: 94 / 100
                 </span>
-                <span className="text-xs px-2.5 py-1 rounded bg-surface-elevated text-text-muted border border-surface-border font-mono">
+                <span className="text-xs px-2.5 py-1 rounded bg-surface-elevated text-text-muted border border-surface-border font-mono whitespace-nowrap shrink-0">
                   1 Page Exact
                 </span>
               </div>
@@ -204,7 +204,7 @@ export const LandingPage: React.FC = () => {
 
               {/* Tailored Profile Summary */}
               <div className="mt-5">
-                <div className="text-xs font-bold uppercase tracking-wider text-[#315C4B] dark:text-[#88C4A6] mb-1.5">
+                <div className="text-xs font-bold uppercase tracking-wider text-indigo-400 mb-1.5">
                   Targeted Executive Summary
                 </div>
                 <p className="text-xs leading-relaxed text-text-secondary">
@@ -215,7 +215,7 @@ export const LandingPage: React.FC = () => {
               {/* Tailored Verified Projects */}
               <div className="mt-5">
                 <div className="flex items-center justify-between mb-2">
-                  <div className="text-xs font-bold uppercase tracking-wider text-[#315C4B] dark:text-[#88C4A6]">
+                  <div className="text-xs font-bold uppercase tracking-wider text-indigo-400">
                     Relevance-Ranked Projects (45% Core Match)
                   </div>
                   <span className="text-[10px] text-text-muted font-mono">Match Score: 98%</span>
@@ -249,7 +249,7 @@ export const LandingPage: React.FC = () => {
       {/* Feature Grid */}
       <section id="features" className="py-20 md:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="text-xs font-bold uppercase tracking-widest text-[#B79A65]">
+          <h2 className="text-xs font-bold uppercase tracking-widest text-indigo-400">
             Engineered Capabilities
           </h2>
           <p className="font-serif text-3xl sm:text-4xl font-medium mt-3 text-text-primary">
@@ -259,9 +259,9 @@ export const LandingPage: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {/* Card 1 */}
-          <div className="bg-surface p-8 rounded-xl border border-surface-border shadow-subtle hover:shadow-card transition-all">
-            <div className="w-10 h-10 rounded-lg bg-[#17263C] text-white flex items-center justify-center mb-5">
-              <Sliders className="w-5 h-5 text-[#B79A65]" />
+          <div className="bg-surface p-8 rounded-xl border border-surface-border shadow-subtle hover:border-indigo-500/40 transition-all">
+            <div className="w-10 h-10 rounded-lg bg-indigo-500/15 border border-indigo-500/25 flex items-center justify-center mb-5">
+              <Sliders className="w-5 h-5 text-indigo-400" />
             </div>
             <h3 className="font-serif text-xl font-semibold text-text-primary mb-2">
               JD Keyword Ingestion
@@ -274,11 +274,11 @@ export const LandingPage: React.FC = () => {
           {/* Card 2 - ATS Diagnostics Engine */}
           <div
             id="ats-engine"
-            className="bg-surface p-8 rounded-xl border border-surface-border shadow-subtle hover:shadow-card transition-all flex flex-col justify-between scroll-mt-24"
+            className="bg-surface p-8 rounded-xl border border-surface-border shadow-subtle hover:border-emerald-500/40 transition-all flex flex-col justify-between scroll-mt-24"
           >
             <div>
-              <div className="w-10 h-10 rounded-lg bg-[#315C4B] text-white flex items-center justify-center mb-5">
-                <Target className="w-5 h-5 text-emerald-200" />
+              <div className="w-10 h-10 rounded-lg bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center mb-5">
+                <Target className="w-5 h-5 text-emerald-400" />
               </div>
               <h3 className="font-serif text-xl font-semibold text-text-primary mb-2">
                 ATS Scoring Matrix
@@ -290,7 +290,7 @@ export const LandingPage: React.FC = () => {
             <div className="mt-5 pt-4 border-t border-surface-border flex items-center justify-between">
               <Link
                 to={session ? "/ats" : "/login"}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B79A65] hover:text-text-primary transition-colors group"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-400 hover:text-text-primary transition-colors group"
               >
                 <span>Launch ATS Diagnostics</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -299,35 +299,35 @@ export const LandingPage: React.FC = () => {
           </div>
 
           {/* Card 3 */}
-          <div className="bg-surface p-8 rounded-xl border border-surface-border shadow-subtle hover:shadow-card transition-all">
-            <div className="w-10 h-10 rounded-lg bg-[#101B2B] text-white flex items-center justify-center mb-5">
-              <Download className="w-5 h-5 text-[#B79A65]" />
+          <div className="bg-surface p-8 rounded-xl border border-surface-border shadow-subtle hover:border-indigo-500/40 transition-all">
+            <div className="w-10 h-10 rounded-lg bg-indigo-500/15 border border-indigo-500/25 flex items-center justify-center mb-5">
+              <Download className="w-5 h-5 text-indigo-400" />
             </div>
             <h3 className="font-serif text-xl font-semibold text-text-primary mb-2">
               Dual PDF & DOCX Export
             </h3>
             <p className="text-sm text-text-secondary leading-relaxed">
-              Download native ReportLab PDFs engineered to strictly occupy exactly one page, plus editable Word documents for manual recruiter submissions.
+              Download native ReportLab PDFs engineered to strictly occupy exactly one page, plus editable Word documents across 6 curated templates.
             </p>
           </div>
 
           {/* Card 4 */}
-          <div className="bg-surface p-8 rounded-xl border border-surface-border shadow-subtle hover:shadow-card transition-all">
-            <div className="w-10 h-10 rounded-lg bg-[#17263C] text-white flex items-center justify-center mb-5">
-              <Layers className="w-5 h-5 text-amber-200" />
+          <div className="bg-surface p-8 rounded-xl border border-surface-border shadow-subtle hover:border-indigo-500/40 transition-all">
+            <div className="w-10 h-10 rounded-lg bg-amber-500/15 border border-amber-500/25 flex items-center justify-center mb-5">
+              <Layers className="w-5 h-5 text-amber-400" />
             </div>
             <h3 className="font-serif text-xl font-semibold text-text-primary mb-2">
-              Candidate Master Profiles
+              GitHub Sync & Resume Import
             </h3>
             <p className="text-sm text-text-secondary leading-relaxed">
-              Maintain your complete career history in one comprehensive master record. FormaCV filters the most relevant points for each specific job.
+              Import an existing PDF/DOCX resume or connect GitHub to score and pull high-signal repositories straight into your profile.
             </p>
           </div>
 
           {/* Card 5 */}
-          <div className="bg-surface p-8 rounded-xl border border-surface-border shadow-subtle hover:shadow-card transition-all">
-            <div className="w-10 h-10 rounded-lg bg-[#315C4B] text-white flex items-center justify-center mb-5">
-              <ShieldCheck className="w-5 h-5 text-emerald-200" />
+          <div className="bg-surface p-8 rounded-xl border border-surface-border shadow-subtle hover:border-emerald-500/40 transition-all">
+            <div className="w-10 h-10 rounded-lg bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center mb-5">
+              <ShieldCheck className="w-5 h-5 text-emerald-400" />
             </div>
             <h3 className="font-serif text-xl font-semibold text-text-primary mb-2">
               Multi-Tenant Privacy
@@ -338,9 +338,9 @@ export const LandingPage: React.FC = () => {
           </div>
 
           {/* Card 6 */}
-          <div className="bg-surface p-8 rounded-xl border border-surface-border shadow-subtle hover:shadow-card transition-all">
-            <div className="w-10 h-10 rounded-lg bg-[#101B2B] text-white flex items-center justify-center mb-5">
-              <FileText className="w-5 h-5 text-[#B79A65]" />
+          <div className="bg-surface p-8 rounded-xl border border-surface-border shadow-subtle hover:border-indigo-500/40 transition-all">
+            <div className="w-10 h-10 rounded-lg bg-indigo-500/15 border border-indigo-500/25 flex items-center justify-center mb-5">
+              <FileText className="w-5 h-5 text-indigo-400" />
             </div>
             <h3 className="font-serif text-xl font-semibold text-text-primary mb-2">
               Version History & Snapshots
@@ -356,7 +356,7 @@ export const LandingPage: React.FC = () => {
       <section id="workflow" className="py-20 bg-surface border-t border-surface-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-[#B79A65]">
+            <h2 className="text-xs font-bold uppercase tracking-widest text-indigo-400">
               Step-by-Step Experience
             </h2>
             <p className="font-serif text-3xl sm:text-4xl font-medium mt-3 text-text-primary">
@@ -366,28 +366,28 @@ export const LandingPage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div className="p-6 rounded-xl bg-background border border-surface-border relative">
-              <div className="text-3xl font-serif font-bold text-[#B79A65]/40 mb-3">01</div>
-              <h4 className="font-serif font-semibold text-base text-text-primary mb-1">Enter Master Data</h4>
+              <div className="text-3xl font-bold text-indigo-500/40 mb-3">01</div>
+              <h4 className="font-serif font-semibold text-base text-text-primary mb-1">Import or Connect GitHub</h4>
               <p className="text-xs text-text-secondary leading-relaxed">
-                Add your verified projects, roles, certifications, and skills to your profile.
+                Upload an existing PDF/DOCX resume or sync verified GitHub projects to build your profile.
               </p>
             </div>
             <div className="p-6 rounded-xl bg-background border border-surface-border relative">
-              <div className="text-3xl font-serif font-bold text-[#B79A65]/40 mb-3">02</div>
+              <div className="text-3xl font-bold text-indigo-500/40 mb-3">02</div>
               <h4 className="font-serif font-semibold text-base text-text-primary mb-1">Paste Job Opportunity</h4>
               <p className="text-xs text-text-secondary leading-relaxed">
                 Supply the job posting. FormaCV pinpoints core expectations and keywords.
               </p>
             </div>
             <div className="p-6 rounded-xl bg-background border border-surface-border relative">
-              <div className="text-3xl font-serif font-bold text-[#B79A65]/40 mb-3">03</div>
-              <h4 className="font-serif font-semibold text-base text-text-primary mb-1">Synthesize & Refine</h4>
+              <div className="text-3xl font-bold text-indigo-500/40 mb-3">03</div>
+              <h4 className="font-serif font-semibold text-base text-text-primary mb-1">Edit in Live Studio</h4>
               <p className="text-xs text-text-secondary leading-relaxed">
-                Review tailored bullet points, adjust emphasis, and verify ATS score.
+                Refine bullet points with AI assist, reorder sections, switch templates, and verify ATS score.
               </p>
             </div>
             <div className="p-6 rounded-xl bg-background border border-surface-border relative">
-              <div className="text-3xl font-serif font-bold text-[#B79A65]/40 mb-3">04</div>
+              <div className="text-3xl font-bold text-indigo-500/40 mb-3">04</div>
               <h4 className="font-serif font-semibold text-base text-text-primary mb-1">Export Executive Formats</h4>
               <p className="text-xs text-text-secondary leading-relaxed">
                 Download verified A4 1-page PDF and editable DOCX files instantly.
@@ -398,18 +398,18 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* Bottom CTA Banner */}
-      <section className="py-20 md:py-28 bg-[#101B2B] text-white text-center px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+      <section className="py-20 md:py-28 bg-gradient-to-br from-[#0F172A] via-[#111827] to-[#1E1B4B] border-t border-surface-border text-white text-center px-4 sm:px-6 lg:px-8 relative overflow-hidden">
         <div className="max-w-3xl mx-auto relative z-10">
           <h2 className="font-serif text-3xl sm:text-5xl font-medium tracking-tight leading-tight">
             Craft a career that gets noticed.
           </h2>
-          <p className="mt-4 text-base sm:text-lg text-white/70 max-w-xl mx-auto">
+          <p className="mt-4 text-base sm:text-lg text-slate-300 max-w-xl mx-auto">
             Join professionals who tailor every application with precision and confidence.
           </p>
           <div className="mt-8">
             <Link
               to={session ? "/builder" : "/signup"}
-              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg text-base font-semibold bg-[#F7F5F0] text-[#101B2B] hover:bg-white shadow-elevated transition-all"
+              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg text-base font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-elevated transition-all"
             >
               Get Started Free
               <ArrowRight className="w-4 h-4" />

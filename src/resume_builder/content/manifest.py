@@ -33,12 +33,15 @@ class ResumeContentManifest(BaseModel):
     headline: str
     summary: str
     ordered_skills: Dict[str, List[str]]
-    projects: List[ManifestProject]
-    leadership: List[LeadershipItem]
+    projects: List[ManifestProject] = Field(default_factory=list)
+    leadership: List[LeadershipItem] = Field(default_factory=list)
     professional_development: List[ProfessionalDevelopmentItem] = Field(default_factory=list)
-    education: List[EducationItem]
-    achievements: List[AchievementItem]
-    research_publications: List[ResearchPublication]
-    certifications: List[str]
+    education: List[EducationItem] = Field(default_factory=list)
+    achievements: List[AchievementItem] = Field(default_factory=list)
+    research_publications: List[ResearchPublication] = Field(default_factory=list)
+    certifications: List[str] = Field(default_factory=list)
     tailoring_notes: List[str] = Field(default_factory=list)
+    template_id: str = "classic_corporate"
+    theme_config: Dict[str, Any] = Field(default_factory=dict)
+    section_order: Optional[List[str]] = None
     created_at: Optional[str] = None

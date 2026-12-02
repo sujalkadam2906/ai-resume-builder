@@ -44,6 +44,15 @@ import type {
   ResumeApprovalResponse,
   ResumeVersionResponse,
   ATSEvaluationResponse,
+  ResumeTemplateSpec,
+  AIAssistRequest,
+  AIAssistResponse,
+  GitHubStatusResponse,
+  GitHubConnectionResponse,
+  GitHubSyncResponse,
+  GitHubRepositoryResponse,
+  ResumeImportResponse,
+  ResumeImportConfirmRequest,
 } from "@/types/api";
 
 const BACKEND_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
@@ -440,6 +449,25 @@ export const resumesApi = {
   listEvaluations: (resumeId: string) =>
     request<ATSEvaluationResponse[]>(`/resumes/${resumeId}/evaluations`),
 
+  listTemplates: () =>
+    request<{ templates: ResumeTemplateSpec[] }>("/resumes/templates"),
+
+  duplicate: (resumeId: string) =>
+    request<ResumeResponse>(`/resumes/${resumeId}/duplicate`, {
+      method: "POST",
+    }),
+
+  delete: (resumeId: string) =>
+    request<void>(`/resumes/${resumeId}`, {
+      method: "DELETE",
+    }),
+
+  aiAssist: (resumeId: string, data: AIAssistRequest) =>
+    request<AIAssistResponse>(`/resumes/${resumeId}/ai-assist`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
   getExportPdfUrl: (resumeId: string) => `${API_BASE}/resumes/${resumeId}/export/pdf`,
   getExportDocxUrl: (resumeId: string) => `${API_BASE}/resumes/${resumeId}/export/docx`,
 
@@ -452,6 +480,111 @@ export const resumesApi = {
     const { blob, filename } = await downloadBlob(`/resumes/${resumeId}/export/docx`);
     triggerBlobDownload(blob, filename || fallbackFilename || `resume-${resumeId}.docx`);
   },
+};
+
+// ==============================================================================
+// 5. GitHub Intelligence & Sync API
+// ==============================================================================
+
+export const githubApi = {
+  getStatus: () => request<GitHubStatusResponse>("/github/status"),
+
+  startOAuth: (allowPrivate = false) =>
+    request<{ authorize_url?: string | null; oauth_configured: boolean; message: string }>(
+      `/github/oauth/start?allow_private=${allowPrivate}`
+    ),
+
+  connectWithToken: (data: {
+    access_token: string;
+    allow_private_repos: boolean;
+    allow_ai_private_analysis: boolean;
+  }) =>
+    request<GitHubConnectionResponse>("/github/connect/token", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  updateSettings: (data: { allow_private_repos?: boolean; allow_ai_private_analysis?: boolean }) =>
+    request<GitHubConnectionResponse>("/github/settings", {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }),
+
+  disconnect: () =>
+    request<void>("/github/connection", { method: "DELETE" }),
+
+  sync: (data: { target_role?: string; target_jd_id?: string; profile_id?: string; force_full?: boolean }) =>
+    request<GitHubSyncResponse>("/github/sync", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  listRepositories: (params?: { category?: string; import_status?: string; search?: string }) => {
+    const qs = new URLSearchParams();
+    if (params?.category && params.category !== "all") qs.set("category", params.category);
+    if (params?.import_status && params.import_status !== "all") qs.set("import_status", params.import_status);
+    if (params?.search) qs.set("search", params.search);
+    const tail = qs.toString() ? `?${qs.toString()}` : "";
+    return request<GitHubRepositoryResponse[]>(`/github/repositories${tail}`);
+  },
+
+  reviewRepository: (repoId: string, data: { manual_override?: boolean; target_role?: string }) =>
+    request<GitHubRepositoryResponse>(`/github/repositories/${repoId}/review`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  importRepository: (
+    repoId: string,
+    data: {
+      profile_id: string;
+      title?: string;
+      subtitle?: string;
+      skills?: string[];
+      bullets?: string[];
+      links?: Array<{ label: string; url: string }>;
+      overwrite_existing_project?: boolean;
+    }
+  ) =>
+    request<ProjectResponse>(`/github/repositories/${repoId}/import`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  ignoreRepository: (repoId: string) =>
+    request<GitHubRepositoryResponse>(`/github/repositories/${repoId}/ignore`, { method: "POST" }),
+
+  unlinkRepository: (repoId: string) =>
+    request<GitHubRepositoryResponse>(`/github/repositories/${repoId}/unlink`, { method: "POST" }),
+};
+
+// ==============================================================================
+// 6. Existing Resume Import API
+// ==============================================================================
+
+export const importsApi = {
+  uploadResume: (file: File, targetProfileId?: string) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    if (targetProfileId) fd.append("target_profile_id", targetProfileId);
+    return request<ResumeImportResponse>("/imports/resume", {
+      method: "POST",
+      body: fd,
+    });
+  },
+
+  listImports: () => request<ResumeImportResponse[]>("/imports"),
+
+  getImport: (importId: string) => request<ResumeImportResponse>(`/imports/${importId}`),
+
+  confirmImport: (importId: string, data: ResumeImportConfirmRequest) =>
+    request<CandidateProfileDetail>(`/imports/${importId}/confirm`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  discardImport: (importId: string) =>
+    request<void>(`/imports/${importId}`, { method: "DELETE" }),
 };
 
 // For backward compatibility

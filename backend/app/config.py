@@ -62,6 +62,19 @@ class WebSettings:
         self.rate_limit_generation_per_minute: int = int(os.getenv("RATE_LIMIT_GENERATION_PER_MINUTE", "10"))
         self.rate_limit_analysis_per_minute: int = int(os.getenv("RATE_LIMIT_ANALYSIS_PER_MINUTE", "15"))
         self.rate_limit_export_per_minute: int = int(os.getenv("RATE_LIMIT_EXPORT_PER_MINUTE", "20"))
+        self.rate_limit_github_sync_per_minute: int = int(os.getenv("RATE_LIMIT_GITHUB_SYNC_PER_MINUTE", "10"))
+        self.rate_limit_import_per_minute: int = int(os.getenv("RATE_LIMIT_IMPORT_PER_MINUTE", "10"))
+
+        # GitHub OAuth & Encryption Configuration (server-side secrets only)
+        self.github_client_id: str = os.getenv("GITHUB_CLIENT_ID", "")
+        self.github_client_secret: str = os.getenv("GITHUB_CLIENT_SECRET", "")
+        self.github_redirect_uri: str = os.getenv("GITHUB_REDIRECT_URI", "")
+        self.frontend_url: str = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
+        self.app_secret_key: str = os.getenv(
+            "APP_SECRET_KEY",
+            os.getenv("GITHUB_TOKEN_ENCRYPTION_KEY", "dev-local-ephemeral-secret-key-change-in-production"),
+        )
+        self.github_token_encryption_key: str = os.getenv("GITHUB_TOKEN_ENCRYPTION_KEY", "")
 
         # Production Hardening Fail-Closed Enforcement
         if self.is_production:

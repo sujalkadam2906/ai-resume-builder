@@ -28,11 +28,11 @@ export const FormaIcon: React.FC<FormaIconProps> = ({
         y="4"
         width="28"
         height="32"
-        rx="4"
+        rx="5"
         className={cn(
           variant === "ivory"
-            ? "fill-[#F7F5F0]"
-            : "fill-[#101B2B] dark:fill-[#F7F5F0]"
+            ? "fill-slate-100"
+            : "fill-[#172033] dark:fill-indigo-500"
         )}
       />
 
@@ -41,64 +41,61 @@ export const FormaIcon: React.FC<FormaIconProps> = ({
         d="M26 4H34V12L26 4Z"
         className={cn(
           variant === "ivory"
-            ? "fill-[#E8E4DA]"
-            : "fill-[#17263C] dark:fill-[#E8E4DA]"
+            ? "fill-slate-200"
+            : "fill-[#232F46] dark:fill-indigo-700"
         )}
       />
       <path
         d="M26 4V10C26 11.1046 26.8954 12 28 12H34"
         className={cn(
           variant === "ivory"
-            ? "stroke-[#B79A65]"
-            : "stroke-[#B79A65] dark:stroke-[#B79A65]"
+            ? "stroke-indigo-500"
+            : "stroke-indigo-400 dark:stroke-indigo-200"
         )}
         strokeWidth="1.5"
         strokeLinecap="round"
       />
 
-      {/* Architectural "F" Monogram Bars (Representing Editorial CV Layout) */}
-      {/* Primary Top Bar */}
+      {/* Architectural "F" Monogram Bars */}
       <path
         d="M12 13H24"
         className={cn(
           variant === "ivory"
-            ? "stroke-[#101B2B]"
-            : "stroke-[#FFFFFF] dark:stroke-[#101B2B]"
+            ? "stroke-slate-900"
+            : "stroke-white"
         )}
         strokeWidth="2.5"
         strokeLinecap="round"
       />
 
-      {/* Secondary Mid Bar */}
       <path
         d="M12 20H20"
         className={cn(
           variant === "ivory"
-            ? "stroke-[#B79A65]"
-            : "stroke-[#B79A65]"
+            ? "stroke-indigo-500"
+            : "stroke-indigo-300 dark:stroke-indigo-100"
         )}
         strokeWidth="2.2"
         strokeLinecap="round"
       />
 
-      {/* Vertical Spine of 'F' */}
       <path
         d="M12 13V28"
         className={cn(
           variant === "ivory"
-            ? "stroke-[#101B2B]"
-            : "stroke-[#FFFFFF] dark:stroke-[#101B2B]"
+            ? "stroke-slate-900"
+            : "stroke-white"
         )}
         strokeWidth="2.5"
         strokeLinecap="round"
       />
 
-      {/* Subtle CV Status Dot / Emerald Seal */}
+      {/* Emerald Seal */}
       <circle
         cx="27"
         cy="26"
         r="2.5"
-        className="fill-[#315C4B] dark:fill-[#45826A]"
+        className="fill-emerald-400"
       />
     </svg>
   );
@@ -129,21 +126,21 @@ export const FormaLogo: React.FC<FormaLogoProps> = ({
         <div className="flex items-center gap-1.5">
           <span
             className={cn(
-              "font-serif font-medium tracking-tight",
+              "font-semibold tracking-tight",
               size === "sm" ? "text-lg" : size === "lg" ? "text-2xl" : "text-xl",
               inverted
                 ? "text-white"
-                : "text-[#101B2B] dark:text-[#F7F5F0]"
+                : "text-text-primary"
             )}
           >
             Forma
           </span>
           <span
             className={cn(
-              "font-sans font-semibold tracking-wider px-1.5 py-0.5 rounded text-[10px] uppercase border",
+              "font-sans font-bold tracking-wider px-1.5 py-0.5 rounded text-[10px] uppercase border",
               inverted
                 ? "bg-white/10 text-white/90 border-white/20"
-                : "bg-[#B79A65]/15 text-[#8F7546] dark:text-[#D4BC8B] border-[#B79A65]/30"
+                : "bg-indigo-500/15 text-indigo-400 border-indigo-500/30"
             )}
           >
             CV
@@ -155,7 +152,7 @@ export const FormaLogo: React.FC<FormaLogoProps> = ({
               "text-[11px] font-sans tracking-normal mt-1",
               inverted
                 ? "text-white/60"
-                : "text-[#687386] dark:text-[#9DA8B8]"
+                : "text-text-secondary"
             )}
           >
             Craft a career that gets noticed.

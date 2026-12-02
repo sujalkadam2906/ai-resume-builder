@@ -92,9 +92,13 @@ class ResumeApprovalService:
         If resume is in 'approved' status: creates a new draft version (version_number + 1)
         preserving the previously approved version as immutable!
         """
-        # 1. Update title if provided
+        # 1. Update title, template_id, and theme_config if provided
         if data.resume_title:
             resume.resume_title = data.resume_title
+        if data.template_id:
+            resume.template_id = data.template_id
+        if data.theme_config is not None:
+            resume.theme_config = data.theme_config
 
         # 2. Update manifest if provided
         if data.editable_manifest:
@@ -103,6 +107,16 @@ class ResumeApprovalService:
                 manifest_obj = ResumeContentManifest.model_validate(data.editable_manifest)
             except Exception as exc:
                 raise ValueError(f"Invalid resume manifest structure: {exc}")
+
+            if data.template_id:
+                manifest_obj.template_id = data.template_id
+            elif resume.template_id:
+                manifest_obj.template_id = resume.template_id
+
+            if data.theme_config is not None:
+                manifest_obj.theme_config = data.theme_config
+            elif resume.theme_config:
+                manifest_obj.theme_config = resume.theme_config
 
             # Enforce candidate privacy and prohibited terms
             candidate = session.execute(
@@ -223,3 +237,50 @@ class ResumeApprovalService:
             version_number=version_number,
         )
         return session.execute(stmt).scalar_one_or_none()
+
+    @staticmethod
+    def duplicate_resume(
+        session: Session,
+        source_resume: DBResume,
+        user_id: Optional[uuid.UUID] = None,
+        new_title: Optional[str] = None,
+    ) -> DBResume:
+        """Clone an existing resume (preserving content & template) into a new draft resume."""
+        import copy
+        manifest_copy = copy.deepcopy(source_resume.editable_manifest or {})
+        title = new_title or f"{source_resume.resume_title} (Copy)"
+        new_resume = DBResume(
+            id=uuid.uuid4(),
+            user_id=user_id if user_id is not None else source_resume.user_id,
+            profile_id=source_resume.profile_id,
+            job_description_id=source_resume.job_description_id,
+            resume_title=title[:255],
+            status="draft",
+            template_id=getattr(source_resume, "template_id", "modern_professional") or "modern_professional",
+            theme_config=copy.deepcopy(getattr(source_resume, "theme_config", {}) or {}),
+            current_version=1,
+            editable_manifest=manifest_copy,
+        )
+        session.add(new_resume)
+        session.flush()
+
+        ver = DBResumeVersion(
+            id=uuid.uuid4(),
+            resume_id=new_resume.id,
+            version_number=1,
+            manifest_snapshot=manifest_copy,
+            ats_analysis={},
+        )
+        session.add(ver)
+        session.commit()
+        session.refresh(new_resume)
+        return new_resume
+
+    @staticmethod
+    def delete_resume(
+        session: Session,
+        resume: DBResume,
+    ) -> None:
+        """Delete a resume and cascade its versions and ATS evaluations."""
+        session.delete(resume)
+        session.commit()

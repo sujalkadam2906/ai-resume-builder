@@ -194,6 +194,8 @@ class Project(Base, TimestampMixin):
     metrics: Mapped[List[str]] = mapped_column(JSONVariant, default=list, nullable=False)
     evidence_source: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     verification_status: Mapped[str] = mapped_column(String(50), default="verified", nullable=False)
+    source_type: Mapped[str] = mapped_column(String(50), default="manual", server_default="manual", nullable=False)
+    github_repo_id: Mapped[Optional[str]] = mapped_column(String(64), index=True, nullable=True)
 
     profile: Mapped["CandidateProfile"] = relationship(back_populates="projects")
 

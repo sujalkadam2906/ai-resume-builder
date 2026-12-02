@@ -69,6 +69,12 @@ class Resume(Base, TimestampMixin):
     )
     resume_title: Mapped[str] = mapped_column(String(255), nullable=False)
     status: Mapped[str] = mapped_column(String(50), default="draft", nullable=False)
+    template_id: Mapped[str] = mapped_column(
+        String(100), default="modern_professional", server_default="modern_professional", nullable=False
+    )
+    theme_config: Mapped[Dict[str, Any]] = mapped_column(
+        JSONVariant, default=dict, server_default="{}", nullable=False
+    )
     editable_manifest: Mapped[Dict[str, Any]] = mapped_column(JSONVariant, default=dict, nullable=False)
     current_version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
 

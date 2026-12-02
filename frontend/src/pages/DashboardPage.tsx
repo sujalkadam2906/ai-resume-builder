@@ -14,6 +14,8 @@ import {
   Sparkles,
   ChevronRight,
   Layers,
+  Github,
+  Upload,
 } from "lucide-react";
 import {
   profilesApi,
@@ -64,11 +66,11 @@ export const DashboardPage: React.FC = () => {
   return (
     <div className="space-y-8 max-w-6xl mx-auto pb-16 font-sans">
       {/* Editorial Welcome Header */}
-      <div className="bg-surface rounded-2xl p-6 sm:p-10 border border-surface-border shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
+      <div className="bg-surface rounded-2xl p-6 sm:p-8 border border-surface-border shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
         <div className="space-y-2 max-w-2xl relative z-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#B79A65]/30 bg-[#B79A65]/10 text-[#8F7546] dark:text-[#D4BC8B] text-xs font-semibold tracking-wide">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-indigo-500/30 bg-indigo-500/10 text-indigo-400 text-xs font-semibold tracking-wide">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>FormaCV Executive Workspace</span>
+            <span>FormaCV Workspace</span>
           </div>
           <h1 className="font-serif text-2xl sm:text-4xl font-medium tracking-tight text-text-primary">
             {getGreeting()}, <span className="capitalize">{userName}</span>.
@@ -78,10 +80,24 @@ export const DashboardPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0 relative z-10 w-full md:w-auto">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0 relative z-10 w-full md:w-auto">
+          <Link
+            to="/import"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold border border-surface-border bg-surface-elevated hover:bg-surface-border text-text-primary transition-all"
+          >
+            <Upload className="w-4 h-4 text-indigo-400" />
+            <span>Import Resume</span>
+          </Link>
+          <Link
+            to="/github"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold border border-surface-border bg-surface-elevated hover:bg-surface-border text-text-primary transition-all"
+          >
+            <Github className="w-4 h-4 text-emerald-400" />
+            <span>Sync GitHub</span>
+          </Link>
           <Link
             to="/builder"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold bg-[#17263C] text-white hover:bg-[#101B2B] dark:bg-[#F7F5F0] dark:text-[#101B2B] dark:hover:bg-white shadow-card hover:shadow-elevated transition-all"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-card hover:shadow-elevated transition-all"
           >
             <PenTool className="w-4 h-4" />
             <span>Tailor New Resume</span>
@@ -92,25 +108,25 @@ export const DashboardPage: React.FC = () => {
 
       {/* Key Metric Highlights */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-        <div className="bg-surface rounded-xl p-5 border border-surface-border shadow-subtle hover:border-[#B79A65]/40 transition-colors">
+        <div className="bg-surface rounded-xl p-5 border border-surface-border shadow-subtle hover:border-indigo-500/40 transition-colors">
           <div className="flex items-center justify-between text-text-muted mb-2">
             <span className="text-xs font-semibold uppercase tracking-wider">Tailored Resumes</span>
-            <FileText className="w-4 h-4 text-[#315C4B] dark:text-[#88C4A6]" />
+            <FileText className="w-4 h-4 text-emerald-400" />
           </div>
-          <div className="text-3xl font-serif font-bold text-text-primary">
+          <div className="text-3xl font-bold text-text-primary">
             {resumesLoading ? "—" : resumesData?.total ?? 0}
           </div>
           <p className="text-xs text-text-muted mt-1">
-            {resumes.filter((r) => r.status === "approved").length} approved executive manifests
+            {resumes.filter((r) => r.status === "approved").length} approved manifests
           </p>
         </div>
 
-        <div className="bg-surface rounded-xl p-5 border border-surface-border shadow-subtle hover:border-[#B79A65]/40 transition-colors">
+        <div className="bg-surface rounded-xl p-5 border border-surface-border shadow-subtle hover:border-indigo-500/40 transition-colors">
           <div className="flex items-center justify-between text-text-muted mb-2">
             <span className="text-xs font-semibold uppercase tracking-wider">Candidate Profiles</span>
-            <Users className="w-4 h-4 text-[#17263C] dark:text-[#B79A65]" />
+            <Users className="w-4 h-4 text-indigo-400" />
           </div>
-          <div className="text-3xl font-serif font-bold text-text-primary">
+          <div className="text-3xl font-bold text-text-primary">
             {profilesLoading ? "—" : profilesData?.total ?? 0}
           </div>
           <p className="text-xs text-text-muted mt-1">
@@ -118,83 +134,105 @@ export const DashboardPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="bg-surface rounded-xl p-5 border border-surface-border shadow-subtle hover:border-[#B79A65]/40 transition-colors">
+        <div className="bg-surface rounded-xl p-5 border border-surface-border shadow-subtle hover:border-indigo-500/40 transition-colors">
           <div className="flex items-center justify-between text-text-muted mb-2">
             <span className="text-xs font-semibold uppercase tracking-wider">Target JDs Analyzed</span>
-            <Briefcase className="w-4 h-4 text-[#B79A65]" />
+            <Briefcase className="w-4 h-4 text-amber-400" />
           </div>
-          <div className="text-3xl font-serif font-bold text-text-primary">
+          <div className="text-3xl font-bold text-text-primary">
             {jdsLoading ? "—" : jdsData?.total ?? 0}
           </div>
           <p className="text-xs text-text-muted mt-1">Structured keyword match matrices</p>
         </div>
       </div>
 
-      {/* Primary Workflow Actions (3 Core Cards) */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {/* Primary Workflow Actions */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
         {/* Workflow 1: Tailor Resume */}
         <Link
           to="/builder"
-          className="group bg-surface rounded-xl p-6 border border-surface-border shadow-subtle hover:shadow-card hover:border-[#B79A65]/40 transition-all flex flex-col justify-between"
+          className="group bg-surface rounded-xl p-5 border border-surface-border shadow-subtle hover:shadow-card hover:border-indigo-500/40 transition-all flex flex-col justify-between"
         >
           <div>
-            <div className="w-10 h-10 rounded-lg bg-[#17263C] text-white dark:bg-[#F7F5F0] dark:text-[#101B2B] flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+            <div className="w-10 h-10 rounded-lg bg-indigo-600 text-white flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
               <PenTool className="w-5 h-5" />
             </div>
-            <h3 className="font-serif text-lg font-semibold text-text-primary mb-1.5 flex items-center justify-between">
-              <span>Resume Tailoring</span>
+            <h3 className="text-base font-bold text-text-primary mb-1.5 flex items-center justify-between">
+              <span>Resume Studio</span>
               <ChevronRight className="w-4 h-4 text-text-muted group-hover:translate-x-1 transition-transform" />
             </h3>
             <p className="text-xs text-text-secondary leading-relaxed">
-              Synthesize a targeted, single-page A4 resume tailored specifically to an active job description.
+              Generate, reorder sections, switch among 6 templates, and export A4 PDF & DOCX.
             </p>
           </div>
-          <div className="mt-5 pt-4 border-t border-surface-border text-xs font-semibold text-[#315C4B] dark:text-[#88C4A6]">
+          <div className="mt-4 pt-3 border-t border-surface-border text-xs font-semibold text-indigo-400">
             Start Tailoring →
           </div>
         </Link>
 
-        {/* Workflow 2: Profiles */}
+        {/* Workflow 2: GitHub Sync */}
         <Link
-          to="/profiles"
-          className="group bg-surface rounded-xl p-6 border border-surface-border shadow-subtle hover:shadow-card hover:border-[#B79A65]/40 transition-all flex flex-col justify-between"
+          to="/github"
+          className="group bg-surface rounded-xl p-5 border border-surface-border shadow-subtle hover:shadow-card hover:border-emerald-500/40 transition-all flex flex-col justify-between"
         >
           <div>
-            <div className="w-10 h-10 rounded-lg bg-[#315C4B] text-white flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
-              <Users className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-lg bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+              <Github className="w-5 h-5" />
             </div>
-            <h3 className="font-serif text-lg font-semibold text-text-primary mb-1.5 flex items-center justify-between">
-              <span>Candidate Profiles</span>
+            <h3 className="text-base font-bold text-text-primary mb-1.5 flex items-center justify-between">
+              <span>GitHub Discovery</span>
               <ChevronRight className="w-4 h-4 text-text-muted group-hover:translate-x-1 transition-transform" />
             </h3>
             <p className="text-xs text-text-secondary leading-relaxed">
-              Manage your verified career repository: projects, experiences, skills, education, and credentials.
+              Score repositories beyond last-pushed date and import real projects into your profile.
             </p>
           </div>
-          <div className="mt-5 pt-4 border-t border-surface-border text-xs font-semibold text-[#315C4B] dark:text-[#88C4A6]">
-            Manage Accomplishments →
+          <div className="mt-4 pt-3 border-t border-surface-border text-xs font-semibold text-emerald-400">
+            Sync Repositories →
           </div>
         </Link>
 
-        {/* Workflow 3: Target JDs */}
+        {/* Workflow 3: Import Existing Resume */}
         <Link
-          to="/job-descriptions"
-          className="group bg-surface rounded-xl p-6 border border-surface-border shadow-subtle hover:shadow-card hover:border-[#B79A65]/40 transition-all flex flex-col justify-between"
+          to="/import"
+          className="group bg-surface rounded-xl p-5 border border-surface-border shadow-subtle hover:shadow-card hover:border-indigo-500/40 transition-all flex flex-col justify-between"
         >
           <div>
-            <div className="w-10 h-10 rounded-lg bg-[#101B2B] text-white flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
-              <Briefcase className="w-5 h-5 text-[#B79A65]" />
+            <div className="w-10 h-10 rounded-lg bg-indigo-500/15 border border-indigo-500/25 text-indigo-400 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+              <Upload className="w-5 h-5" />
             </div>
-            <h3 className="font-serif text-lg font-semibold text-text-primary mb-1.5 flex items-center justify-between">
-              <span>Target Opportunities</span>
+            <h3 className="text-base font-bold text-text-primary mb-1.5 flex items-center justify-between">
+              <span>Import Resume</span>
               <ChevronRight className="w-4 h-4 text-text-muted group-hover:translate-x-1 transition-transform" />
             </h3>
             <p className="text-xs text-text-secondary leading-relaxed">
-              Ingest job postings, extract semantic skill markers, and evaluate ATS compatibility before applying.
+              Upload an existing PDF or DOCX resume to parse sections and review conflicts safely.
             </p>
           </div>
-          <div className="mt-5 pt-4 border-t border-surface-border text-xs font-semibold text-[#315C4B] dark:text-[#88C4A6]">
-            View Opportunities →
+          <div className="mt-4 pt-3 border-t border-surface-border text-xs font-semibold text-indigo-400">
+            Upload File →
+          </div>
+        </Link>
+
+        {/* Workflow 4: Target JDs */}
+        <Link
+          to="/job-descriptions"
+          className="group bg-surface rounded-xl p-5 border border-surface-border shadow-subtle hover:shadow-card hover:border-amber-500/40 transition-all flex flex-col justify-between"
+        >
+          <div>
+            <div className="w-10 h-10 rounded-lg bg-amber-500/15 border border-amber-500/25 text-amber-400 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+              <Briefcase className="w-5 h-5" />
+            </div>
+            <h3 className="text-base font-bold text-text-primary mb-1.5 flex items-center justify-between">
+              <span>Job Postings</span>
+              <ChevronRight className="w-4 h-4 text-text-muted group-hover:translate-x-1 transition-transform" />
+            </h3>
+            <p className="text-xs text-text-secondary leading-relaxed">
+              Analyze job requirements, extract keyword markers, and compute alignment scores.
+            </p>
+          </div>
+          <div className="mt-4 pt-3 border-t border-surface-border text-xs font-semibold text-amber-400">
+            Analyze JDs →
           </div>
         </Link>
       </div>
@@ -212,7 +250,7 @@ export const DashboardPage: React.FC = () => {
           </div>
           <Link
             to="/resumes"
-            className="text-xs font-semibold text-[#315C4B] dark:text-[#88C4A6] hover:underline flex items-center gap-1"
+            className="text-xs font-semibold text-indigo-400 hover:underline flex items-center gap-1"
           >
             <span>View All Library</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -221,16 +259,16 @@ export const DashboardPage: React.FC = () => {
 
         {resumesLoading ? (
           <div className="py-12 text-center text-xs text-text-muted">
-            <div className="w-6 h-6 border-2 border-[#17263C] dark:border-[#B79A65] border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+            <div className="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
             Loading recent manifests...
           </div>
         ) : resumes.length === 0 ? (
-          /* Premium Empty State */
+          /* Empty State */
           <div className="py-12 text-center max-w-md mx-auto">
-            <div className="w-12 h-12 rounded-full bg-[#B79A65]/15 text-[#8F7546] dark:text-[#D4BC8B] flex items-center justify-center mx-auto mb-4">
+            <div className="w-12 h-12 rounded-full bg-indigo-500/15 text-indigo-400 flex items-center justify-center mx-auto mb-4">
               <FileText className="w-6 h-6" />
             </div>
-            <h3 className="font-serif text-lg font-semibold text-text-primary">
+            <h3 className="text-lg font-semibold text-text-primary">
               No tailored resumes generated yet
             </h3>
             <p className="text-xs text-text-secondary mt-2 leading-relaxed">
@@ -239,7 +277,7 @@ export const DashboardPage: React.FC = () => {
             <div className="mt-6">
               <Link
                 to="/builder"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-semibold bg-[#17263C] text-white hover:bg-[#101B2B] dark:bg-[#F7F5F0] dark:text-[#101B2B] shadow-sm transition-all"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm transition-all"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Create Your First Resume</span>
@@ -254,7 +292,7 @@ export const DashboardPage: React.FC = () => {
                 className="py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-surface-elevated/40 px-2 rounded-lg transition-colors"
               >
                 <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-[#17263C]/10 dark:bg-white/10 text-text-primary flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-9 h-9 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0 mt-0.5">
                     <FileText className="w-4 h-4" />
                   </div>
                   <div>

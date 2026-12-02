@@ -15,25 +15,25 @@ class PersonalInfo(BaseModel):
 
 
 class LinkItem(BaseModel):
-    url: str
-    display: str
+    url: str = ""
+    display: str = ""
 
 
 class LinksProfile(BaseModel):
-    linkedin: LinkItem
-    github: LinkItem
-    portfolio: LinkItem
+    linkedin: Optional[LinkItem] = None
+    github: Optional[LinkItem] = None
+    portfolio: Optional[LinkItem] = None
 
 
 class EducationItem(BaseModel):
     degree: str
     institution: str
-    duration: str
-    start_year: int = 2022
-    end_year: int = 2026
-    cgpa: str = "8.23 / 10"
-    score: str = "8.23"
-    scale: str = "10"
+    duration: str = ""
+    start_year: Optional[int] = 2022
+    end_year: Optional[int] = 2026
+    cgpa: Optional[str] = ""
+    score: Optional[str] = ""
+    scale: Optional[str] = "10"
     source: str = "verified_both"
 
 
@@ -43,7 +43,7 @@ class LeadershipItem(BaseModel):
     organization: str
     duration: Optional[str] = "2024 – 2026"
     metrics: Optional[str] = None
-    description: str
+    description: str = ""
     bullets: List[str] = Field(default_factory=list)
     source: str = "verified_both"
 

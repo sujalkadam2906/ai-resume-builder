@@ -12,6 +12,8 @@ from backend.app.core.auth import AuthenticatedUser, get_current_user
 from backend.app.core.rate_limiter import user_rate_limit
 from backend.app.database.session import get_db
 from backend.app.schemas.resume import (
+    AIAssistRequest,
+    AIAssistResponse,
     ATSEvaluationResponse,
     ResumeApprovalResponse,
     ResumeGenerateRequest,
@@ -20,12 +22,23 @@ from backend.app.schemas.resume import (
     ResumeUpdateRequest,
     ResumeVersionResponse,
 )
+from backend.app.services.ai_assist_service import AIAssistService
 from backend.app.services.ats_evaluation_service import ATSEvaluationService
 from backend.app.services.resume_approval_service import ResumeApprovalService
 from backend.app.services.resume_export_service import ResumeExportService
 from backend.app.services.resume_generation_service import ResumeGenerationService
+from src.resume_builder.renderers.templates import list_templates_catalog
 
 router = APIRouter(prefix="/resumes", tags=["Resumes"])
+
+
+@router.get(
+    "/templates",
+    summary="List curated resume templates",
+    description="Return curated resume template specifications with ATS compatibility notes.",
+)
+def get_resume_templates():
+    return {"templates": list_templates_catalog()}
 
 
 def _resolve_resume_or_404(session: Session, resume_id: uuid.UUID, current_user: AuthenticatedUser):
@@ -141,6 +154,38 @@ def update_resume(
 
 
 @router.post(
+    "/{resume_id}/duplicate",
+    response_model=ResumeResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Duplicate resume",
+    description="Clone an existing resume into a fresh editable draft while preserving all content and theme.",
+)
+def duplicate_resume(
+    resume_id: uuid.UUID,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    source = _resolve_resume_or_404(db, resume_id, current_user)
+    return ResumeApprovalService.duplicate_resume(db, source, user_id=current_user.user_uuid)
+
+
+@router.delete(
+    "/{resume_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Delete resume",
+    description="Permanently delete a user-owned resume and its version snapshots.",
+)
+def delete_resume(
+    resume_id: uuid.UUID,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    resume = _resolve_resume_or_404(db, resume_id, current_user)
+    ResumeApprovalService.delete_resume(db, resume)
+    return None
+
+
+@router.post(
     "/{resume_id}/approve",
     response_model=ResumeApprovalResponse,
     summary="Approve resume",
@@ -156,6 +201,28 @@ def approve_resume(
         return ResumeApprovalService.approve_resume(db, resume)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+
+
+@router.post(
+    "/{resume_id}/ai-assist",
+    response_model=AIAssistResponse,
+    summary="Contextual AI writing assist (preview before applying)",
+    dependencies=[Depends(user_rate_limit(max_requests=settings.rate_limit_generation_per_minute, window_seconds=60))],
+)
+def contextual_ai_assist(
+    resume_id: uuid.UUID,
+    payload: AIAssistRequest,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    _resolve_resume_or_404(db, resume_id, current_user)
+    return AIAssistService.generate_suggestion(
+        action=payload.action,
+        current_text=payload.current_text,
+        context_role=payload.context_role,
+        context_skills=payload.context_skills,
+        jd_keywords=payload.jd_keywords,
+    )
 
 
 # ==============================================================================
