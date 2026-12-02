@@ -75,9 +75,16 @@ def create_app() -> FastAPI:
     @app.exception_handler(Exception)
     async def global_exception_handler(request: Request, exc: Exception):
         logger.error(f"Unhandled error on {request.method} {request.url.path}: {exc}", exc_info=True)
+        headers = {}
+        origin = request.headers.get("origin")
+        if origin and (origin in settings.cors_origins or "*" in settings.cors_origins):
+            headers["Access-Control-Allow-Origin"] = origin
+            headers["Access-Control-Allow-Credentials"] = "true"
+            headers["Vary"] = "Origin"
         return JSONResponse(
             status_code=500,
             content={"detail": "An internal server error occurred. System administrators have been notified."},
+            headers=headers,
         )
 
     # 5. Root landing endpoint

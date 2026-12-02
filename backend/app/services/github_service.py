@@ -174,17 +174,21 @@ class GitHubService:
     ) -> GitHubConnection:
         """Verify GitHub access token via /user endpoint, encrypt token, and persist connection."""
         clean_token = access_token.strip()
-        with httpx.Client(timeout=15.0) as client:
-            resp = client.get(f"{GITHUB_API_BASE}/user", headers=_github_headers(clean_token))
-            if resp.status_code == 401:
-                raise GitHubAuthError("Invalid or expired GitHub access token.")
-            if resp.status_code in (403, 429):
-                raise GitHubRateLimitError("GitHub rate limit or permission check blocked user lookup.")
-            if resp.status_code != 200:
-                raise ValueError(f"GitHub API verification returned HTTP {resp.status_code}.")
+        try:
+            with httpx.Client(timeout=15.0) as client:
+                resp = client.get(f"{GITHUB_API_BASE}/user", headers=_github_headers(clean_token))
+        except httpx.HTTPError as exc:
+            raise ValueError(f"Unable to reach GitHub API ({exc.__class__.__name__}). Please retry.") from None
 
-            gh_user = resp.json()
-            header_scopes = resp.headers.get("X-OAuth-Scopes") or token_scope or ""
+        if resp.status_code == 401:
+            raise GitHubAuthError("Invalid or expired GitHub access token.")
+        if resp.status_code in (403, 429):
+            raise GitHubRateLimitError("GitHub rate limit or permission check blocked user lookup.")
+        if resp.status_code != 200:
+            raise ValueError(f"GitHub API verification returned HTTP {resp.status_code}.")
+
+        gh_user = resp.json()
+        header_scopes = resp.headers.get("X-OAuth-Scopes") or token_scope or ""
 
         gh_uid = str(gh_user.get("id") or "")
         gh_login = str(gh_user.get("login") or "")
