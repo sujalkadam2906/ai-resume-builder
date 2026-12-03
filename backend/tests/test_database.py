@@ -64,6 +64,18 @@ def test_get_normalized_database_url():
     assert get_normalized_database_url("postgresql+psycopg://usr:pwd@localhost:5432/db") == "postgresql+psycopg://usr:pwd@localhost:5432/db"
     # SQLite preserved
     assert get_normalized_database_url("sqlite:///:memory:") == "sqlite:///:memory:"
+    # Whitespace stripped & unencoded '@' in password safely escaped for SQLAlchemy
+    from sqlalchemy.engine import make_url
+    parsed = make_url(
+        get_normalized_database_url(
+            "  postgresql://postgres.kldzuebevlaeqefqqefz:pass@12@aws-1-ap-northeast-1.pooler.supabase.com:5432/postgres?sslmode=require  "
+        )
+    )
+    assert parsed.drivername == "postgresql+psycopg"
+    assert parsed.host == "aws-1-ap-northeast-1.pooler.supabase.com"
+    assert parsed.port == 5432
+    assert parsed.database == "postgres"
+    assert parsed.password == "pass@12"
 
 
 def test_check_db_connection_healthy_and_degraded():

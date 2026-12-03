@@ -2,7 +2,9 @@
 
 import logging
 from typing import Generator, Tuple
+from urllib.parse import unquote
 from sqlalchemy import create_engine, event, text
+from sqlalchemy.engine import URL
 from sqlalchemy.orm import sessionmaker, Session
 from backend.app.config import settings
 
@@ -12,18 +14,50 @@ logger = logging.getLogger(__name__)
 def get_normalized_database_url(url: str) -> str:
     """Normalize connection string for SQLAlchemy with psycopg3.
     
-    Converts legacy postgres:// or standard postgresql:// to postgresql+psycopg://
-    unless another driver or dialect is already explicitly configured.
+    Converts legacy postgres:// or standard postgresql:// to postgresql+psycopg://,
+    strips accidental whitespace, and safely percent-encodes unescaped '@' characters
+    inside passwords so SQLAlchemy parses the target hostname accurately.
     """
-    if not url:
+    if not url or not url.strip():
         return "postgresql+psycopg://postgres:postgres@localhost:5432/resume_builder"
-    
-    if url.startswith("postgres://"):
-        return url.replace("postgres://", "postgresql+psycopg://", 1)
-    elif url.startswith("postgresql://") and not url.startswith("postgresql+"):
-        return url.replace("postgresql://", "postgresql+psycopg://", 1)
-    
-    return url
+
+    cleaned = url.strip()
+    if cleaned.startswith("sqlite"):
+        return cleaned
+
+    if cleaned.startswith("postgres://"):
+        cleaned = cleaned.replace("postgres://", "postgresql+psycopg://", 1)
+    elif cleaned.startswith("postgresql://") and not cleaned.startswith("postgresql+"):
+        cleaned = cleaned.replace("postgresql://", "postgresql+psycopg://", 1)
+
+    if "://" in cleaned and "@" in cleaned:
+        scheme, rest = cleaned.split("://", 1)
+        if rest.count("@") > 1:
+            creds_part, target_part = rest.rsplit("@", 1)
+            if ":" in creds_part:
+                user_raw, pwd_raw = creds_part.split(":", 1)
+                user = unquote(user_raw)
+                pwd = unquote(pwd_raw) if "%" in pwd_raw else pwd_raw
+                host_port, _, db_and_query = target_part.partition("/")
+                host, _, port_str = host_port.partition(":")
+                db_name, _, query_str = db_and_query.partition("?")
+                query_dict = {}
+                if query_str:
+                    for pair in query_str.split("&"):
+                        if "=" in pair:
+                            k, v = pair.split("=", 1)
+                            query_dict[unquote(k)] = unquote(v)
+                return URL.create(
+                    drivername=scheme,
+                    username=user,
+                    password=pwd,
+                    host=host,
+                    port=int(port_str) if port_str.isdigit() else None,
+                    database=db_name or None,
+                    query=query_dict,
+                ).render_as_string(hide_password=False)
+
+    return cleaned
 
 
 def create_db_engine(db_url: str):
@@ -49,10 +83,11 @@ def create_db_engine(db_url: str):
     
     return create_engine(
         normalized_url,
-        pool_size=10,
-        max_overflow=20,
+        pool_size=5,
+        max_overflow=5,
         pool_pre_ping=True,
         pool_recycle=300,
+        connect_args={"connect_timeout": 10},
     )
 
 
