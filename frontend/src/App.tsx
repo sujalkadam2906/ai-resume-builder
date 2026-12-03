@@ -31,6 +31,9 @@ const GitHubPage = lazy(() => import("./pages/GitHubPage").then((m) => ({ defaul
 const ImportResumePage = lazy(() =>
   import("./pages/ImportResumePage").then((m) => ({ default: m.ImportResumePage }))
 );
+const CoverLetterPage = lazy(() =>
+  import("./pages/CoverLetterPage").then((m) => ({ default: m.CoverLetterPage }))
+);
 
 const PageLoader: React.FC = () => (
   <div className="flex min-h-[50vh] items-center justify-center">
@@ -97,6 +100,7 @@ export const App: React.FC = () => {
                   <Route path="/job-descriptions" element={<JobDescriptionsPage />} />
                   <Route path="/builder" element={<ResumeBuilderPage />} />
                   <Route path="/resumes" element={<ResumesPage />} />
+                  <Route path="/cover-letters" element={<CoverLetterPage />} />
                   <Route path="/history" element={<Navigate to="/resumes" replace />} />
                   <Route path="/ats" element={<AtsAnalysisPage />} />
                   <Route path="/settings" element={<SettingsPage />} />

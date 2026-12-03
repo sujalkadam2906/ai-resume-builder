@@ -12,6 +12,7 @@ import {
   Sparkles,
   Github,
   Upload,
+  Mail,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FormaLogo } from "@/components/brand/FormaLogo";
@@ -31,6 +32,7 @@ const navItems = [
   { name: "Job Descriptions", href: "/job-descriptions", icon: Briefcase },
   { name: "Resume Builder", href: "/builder", icon: PenTool },
   { name: "Resume Library", href: "/resumes", icon: Archive },
+  { name: "Cover Letters", href: "/cover-letters", icon: Mail },
   { name: "ATS Diagnostics", href: "/ats", icon: Target },
   { name: "Settings", href: "/settings", icon: Settings },
 ];

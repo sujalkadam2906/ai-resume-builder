@@ -839,3 +839,119 @@ export interface ResumeImportConfirmRequest {
   conflict_resolutions: Record<string, "keep_existing" | "use_imported" | "keep_both">;
   selected_sections: string[];
 }
+
+// ==============================================================================
+// 8. AI Cover Letter Generator Schemas
+// ==============================================================================
+
+export interface CoverLetterHeader {
+  full_name: string;
+  email: string;
+  phone: string;
+  location: string;
+  linkedin: string;
+  github: string;
+  portfolio: string;
+}
+
+export interface CoverLetterSections {
+  header: CoverLetterHeader;
+  date_str: string;
+  recipient_name: string;
+  company_name: string;
+  subject: string;
+  salutation: string;
+  opening: string;
+  body_paragraphs: string[];
+  value_proposition: string;
+  closing: string;
+  sign_off: string;
+  signature_name: string;
+  tone: "fresher" | "experienced";
+}
+
+export interface CoverLetterMatchedHighlights {
+  matched_skills: string[];
+  highlighted_projects: string[];
+  missing_skills: string[];
+  experience_level: string;
+}
+
+export type CoverLetterSectionKey =
+  | "opening"
+  | "body_0"
+  | "body_1"
+  | "body_2"
+  | "value_proposition"
+  | "closing";
+
+export interface CoverLetterGenerateRequest {
+  resume_id: string;
+  raw_jd_text: string;
+  company_name?: string;
+  job_title?: string;
+  recipient_name?: string;
+  ai_provider?: string;
+}
+
+export interface CoverLetterRegenerateRequest {
+  company_name?: string;
+  job_title?: string;
+  recipient_name?: string;
+  raw_jd_text?: string;
+  ai_provider?: string;
+  confirm_overwrite_edits?: boolean;
+}
+
+export interface CoverLetterUpdateRequest {
+  job_title?: string;
+  company_name?: string;
+  recipient_name?: string;
+  edited_content?: string;
+  structured_sections?: CoverLetterSections;
+}
+
+export interface CoverLetterParagraphAssistRequest {
+  section_key: CoverLetterSectionKey;
+  current_text: string;
+  instruction?: string;
+  ai_provider?: string;
+}
+
+export interface CoverLetterParagraphAssistResponse {
+  section_key: CoverLetterSectionKey;
+  improved_text: string;
+  model_used: string;
+  warnings: string[];
+}
+
+export interface CoverLetterResponse {
+  id: string;
+  user_id: string;
+  resume_id: string;
+  profile_id?: string | null;
+  resume_title?: string | null;
+  job_title: string;
+  company_name: string;
+  recipient_name: string;
+  raw_jd_text: string;
+  generated_content: string;
+  edited_content?: string | null;
+  effective_content: string;
+  structured_sections: CoverLetterSections;
+  matched_highlights: CoverLetterMatchedHighlights;
+  model_used: string;
+  generation_count: number;
+  has_user_edits: boolean;
+  warnings: string[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CoverLetterPaginationResponse {
+  items: CoverLetterResponse[];
+  total: number;
+  page: number;
+  size: number;
+  pages: number;
+}

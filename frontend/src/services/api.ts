@@ -53,6 +53,13 @@ import type {
   GitHubRepositoryResponse,
   ResumeImportResponse,
   ResumeImportConfirmRequest,
+  CoverLetterResponse,
+  CoverLetterPaginationResponse,
+  CoverLetterGenerateRequest,
+  CoverLetterRegenerateRequest,
+  CoverLetterUpdateRequest,
+  CoverLetterParagraphAssistRequest,
+  CoverLetterParagraphAssistResponse,
 } from "@/types/api";
 
 const BACKEND_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
@@ -585,6 +592,55 @@ export const importsApi = {
 
   discardImport: (importId: string) =>
     request<void>(`/imports/${importId}`, { method: "DELETE" }),
+};
+
+// ==============================================================================
+// 7. AI Cover Letter API
+// ==============================================================================
+
+export const coverLettersApi = {
+  list: (page = 1, size = 30, resumeId?: string) => {
+    const params = new URLSearchParams({ page: String(page), size: String(size) });
+    if (resumeId) params.set("resume_id", resumeId);
+    return request<CoverLetterPaginationResponse>(`/cover-letters?${params.toString()}`);
+  },
+
+  get: (coverLetterId: string) =>
+    request<CoverLetterResponse>(`/cover-letters/${coverLetterId}`),
+
+  generate: (data: CoverLetterGenerateRequest) =>
+    request<CoverLetterResponse>("/cover-letters/generate", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  regenerate: (coverLetterId: string, data: CoverLetterRegenerateRequest) =>
+    request<CoverLetterResponse>(`/cover-letters/${coverLetterId}/regenerate`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  improveParagraph: (coverLetterId: string, data: CoverLetterParagraphAssistRequest) =>
+    request<CoverLetterParagraphAssistResponse>(`/cover-letters/${coverLetterId}/improve-paragraph`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  patch: (coverLetterId: string, data: CoverLetterUpdateRequest) =>
+    request<CoverLetterResponse>(`/cover-letters/${coverLetterId}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }),
+
+  delete: (coverLetterId: string) =>
+    request<void>(`/cover-letters/${coverLetterId}`, {
+      method: "DELETE",
+    }),
+
+  downloadPdf: async (coverLetterId: string, fallbackFilename?: string) => {
+    const { blob, filename } = await downloadBlob(`/cover-letters/${coverLetterId}/export/pdf`);
+    triggerBlobDownload(blob, filename || fallbackFilename || `cover-letter-${coverLetterId}.pdf`);
+  },
 };
 
 // For backward compatibility

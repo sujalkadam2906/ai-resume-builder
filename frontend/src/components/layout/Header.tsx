@@ -107,6 +107,8 @@ export const Header: React.FC<HeaderProps> = ({
       case "/resumes":
       case "/history":
         return "Tailored Resume Library";
+      case "/cover-letters":
+        return "AI Cover Letter Studio";
       case "/ats":
         return "ATS Diagnostic Suite";
       case "/settings":

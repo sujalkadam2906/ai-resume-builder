@@ -25,6 +25,9 @@ from backend.app.models.github import (
 from backend.app.models.resume_import import (
     ResumeImport,
 )
+from backend.app.models.cover_letter import (
+    CoverLetter,
+)
 
 __all__ = [
     "Base",
@@ -46,4 +49,5 @@ __all__ = [
     "GitHubConnection",
     "GitHubRepository",
     "ResumeImport",
+    "CoverLetter",
 ]
